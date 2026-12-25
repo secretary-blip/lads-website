@@ -25,13 +25,13 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c =>
 const day = iso => new Date(iso).toLocaleDateString("en-GB",
   { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Beirut" });
 
-/* Netlify shrinks a photograph to the width it is shown at, which turns a few
-   hundred kilobytes into a few dozen. The address it may read from is allowed in
-   netlify.toml. Where that service does not exist, on localhost for one, the
-   image falls back to the original file. */
+/* Cloudflare shrinks a photograph to the width it is shown at, which turns a few
+   hundred kilobytes into a few dozen. wrangler.jsonc turns that on and says which
+   address it may read from. Where that service does not exist, on localhost for
+   one, the image falls back to the original file. */
 function photo(path, sizes) {
   const full = `${SUPABASE_URL}/storage/v1/object/public/media/${path}`;
-  const at = w => `/.netlify/images?url=${encodeURIComponent(full)}&w=${w}`;
+  const at = w => `/cdn-cgi/image/width=${w},fit=scale-down,quality=75,format=auto/${full}`;
   return `<img src="${esc(at(640))}" srcset="${esc(at(320))} 320w, ${esc(at(640))} 640w"` +
     ` sizes="${sizes}" data-full="${esc(full)}" alt="" loading="lazy" decoding="async">`;
 }
