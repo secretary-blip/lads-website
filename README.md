@@ -75,6 +75,8 @@ under Supabase → Authentication → URL Configuration → Redirect URLs.
 | **Resend** | Sending sign-in and password emails | resend.com |
 | **Namecheap** | The ladslb.org domain and DNS | namecheap.com |
 | **Google Workspace** | Board email, Drive, Calendar | admin.google.com |
+| **Meta** | Reading our own Instagram posts, once that is set up | developers.facebook.com |
+| **Claude** | Sorting those posts | platform.claude.com |
 
 **Every one of these must have at least two board members who can get into it.**
 In 2026 the Association lost several weeks of work because one account had a
@@ -106,8 +108,8 @@ itself. Every table has row-level security enabled and no policy allows blanket
 reads.
 
 What must never be committed: the Supabase `service_role` key, the Resend API
-key, or any Google Workspace password. Those live in Supabase settings and in the
-board's password manager.
+key, the Instagram token, the Claude API key, or any Google Workspace password.
+Those live in Supabase settings and in the board's password manager.
 
 ---
 

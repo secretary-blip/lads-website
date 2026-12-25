@@ -332,6 +332,36 @@ nav .btn-join:hover{background:var(--red-dark);color:var(--white);}
   .mosaic img:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:1/1;}
 }
 
+/* ---------- Instagram wall ----------
+   Filled by js/instagram.js. Portrait tiles, because that is the shape LADS
+   posts in: a square crop cut the title off every poster. Colour stays on,
+   unlike the mosaic, since a poster in grey reads as switched off. */
+.ig-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem 0.75rem;}
+.ig-wall a{display:block;}
+.ig-wall a:hover{text-decoration:none;}
+.ig-shot{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;border-radius:var(--r);background:var(--grey);}
+/* LADS posters come in the page's own cream and black, and would otherwise
+   have no edge against it. */
+.ig-shot::after,.entry-shot::after{content:"";position:absolute;inset:0;border:1px solid rgba(130,118,98,.35);border-radius:inherit;pointer-events:none;}
+.ig-shot img{width:100%;height:100%;object-fit:cover;transition:transform .3s ease;}
+.ig-badge{position:absolute;top:0.6rem;right:0.6rem;width:22px;height:22px;fill:currentColor;color:#fff;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));}
+.ig-date{
+  display:block;margin-top:0.8rem;
+  font-size:0.68rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--red);
+}
+.ig-cap{
+  margin-top:0.3rem;font-size:0.92rem;line-height:1.5;overflow-wrap:anywhere;color:var(--ink);
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+}
+@media (hover:hover) and (pointer:fine){
+  .ig-wall a:hover .ig-shot img{transform:scale(1.03);}
+  .ig-wall a:hover .ig-cap{color:var(--red);}
+}
+/* Three rows is plenty of scrolling on a phone. */
+@media (max-width:759px){.ig-wall li:nth-child(n+7){display:none;}}
+@media (min-width:760px){.ig-wall{grid-template-columns:repeat(4,minmax(0,1fr));gap:2.25rem 1rem;}}
+
 /* ---------- data table (board) ---------- */
 .board{width:100%;border-collapse:collapse;font-size:0.98rem;}
 .board caption{text-align:left;font-weight:700;padding-bottom:0.9rem;}
@@ -369,6 +399,12 @@ nav .btn-join:hover{background:var(--red-dark);color:var(--white);}
 }
 .entry h3{margin-top:0.6rem;font-size:clamp(1.25rem,3.5vw,1.7rem);}
 .entry p{margin-top:0.8rem;color:var(--gray-text);max-width:64ch;}
+/* News that arrived from Instagram brings its picture. */
+.entry{display:flow-root;}
+.entry-shot{position:relative;float:right;width:clamp(92px,27%,190px);aspect-ratio:4/5;margin:0.3rem 0 0.75rem 1.25rem;
+  overflow:hidden;border-radius:var(--r);background:var(--grey);}
+.entry-shot img{width:100%;height:100%;object-fit:cover;}
+.entry .entry-link{font-size:0.92rem;font-weight:600;}
 @media (min-width:820px){.timeline{padding-left:2.5rem;}.entry::before{left:calc(-2.5rem - 6px);}}
 
 /* ---------- bands ---------- */

@@ -121,7 +121,9 @@
   </div>
 </section>
 
-<section class="tint">
+<!-- These six photographs show until the Instagram wall below has posts to
+     show, and whenever it cannot be loaded. -->
+<section class="tint" id="moments">
   <div class="wrap">
     <div class="sec-head">
       <p class="eyebrow">Moments from LADS</p>
@@ -135,6 +137,17 @@
       <img src="assets/photo5.jpg" alt="LADS students at a university clinical day" loading="lazy" width="1000" height="1000">
       <img src="assets/photo6.jpg" alt="LADS volunteers running an oral health activity for children" loading="lazy" width="1000" height="1000">
     </div>
+  </div>
+</section>
+
+<section class="tint" id="wall" data-replaces="moments" hidden>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Moments from LADS</p>
+      <h2 class="h-sec">The latest from our Instagram.</h2>
+    </div>
+    <ul class="ig-wall"></ul>
+    <div class="btn-row"><a href="https://www.instagram.com/lads.ngo" class="btn btn-outline" target="_blank" rel="noopener">Follow @lads.ngo</a></div>
   </div>
 </section>
 
@@ -288,6 +301,10 @@
     document.head.appendChild(t);
   });
 })();
+</script>
+<script type="module">
+import { showWall } from "./js/instagram.js";
+showWall(8);
 </script>
 </body>
 </html>

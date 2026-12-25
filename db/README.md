@@ -48,6 +48,8 @@ somebody has already run is how you end up running one twice.
 | `13_policies.sql` | Every policy for the new roles |
 | `14_verify.sql` | `verify_architecture()` |
 | `15_email_hooks.sql` | Emails driven by membership status |
+| `34_instagram_sync.sql` | News and Instagram posts. Turns nothing on by itself |
+| `35_instagram_schedule.sql` | The switch for the daily Instagram check. Setup is in `docs/INSTAGRAM_SETUP.md` |
 
 ## Two things that are deliberate
 
