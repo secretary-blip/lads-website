@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Instagram posts | LADS</title>
+<meta name="description" content="Decide what happens to LADS Instagram posts on the website.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kufam:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/portal.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#C00000">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  /* The browser's own [hidden] rule loses to any class that sets display. */
+  [hidden] { display:none !important; }
+  /* By id, because dark mode paints every paragraph in the body colour. */
+  #main .muted, #main .ig-note { color:var(--gray-text); }
+
+  .ig-alert { margin-top:1.5rem; padding:1rem 1.25rem; border:1px solid var(--red); border-left-width:6px;
+              border-radius:var(--r); background:var(--p-card); }
+
+  .ig-filter { display:flex; flex-wrap:wrap; margin-top:2.5rem; border-bottom:1px solid var(--p-line); }
+  .ig-filter button { background:none; border:0; border-bottom:2px solid transparent; padding:0.8rem 1.1rem; min-height:48px;
+              font-family:inherit; font-size:0.95rem; font-weight:600; color:var(--gray-text); cursor:pointer; }
+  .ig-filter button[aria-pressed="true"] { color:var(--red); border-bottom-color:var(--red); }
+  .ig-filter .n { margin-left:0.35rem; font-size:0.78rem; font-variant-numeric:tabular-nums; }
+  /* Three equal tabs on a phone, with the count under its name. */
+  @media (max-width:559px){
+    .ig-filter button { flex:1 1 0; padding:0.7rem 0.2rem; font-size:0.84rem; line-height:1.35; }
+    .ig-filter .n { display:block; margin:0; }
+  }
+  .ig-note { margin-top:1.5rem; max-width:62ch; font-size:0.95rem; }
+
+  /* --- a post with its form open --- */
+  .post { margin-top:1.5rem; border:1px solid var(--p-line); border-radius:var(--r); background:var(--p-card);
+          display:grid; overflow:hidden; }
+  .post-ig { padding:clamp(1.1rem,3vw,1.6rem); background:var(--p-tint); min-width:0; }
+  .post-do { padding:clamp(1.1rem,3vw,1.6rem); min-width:0; }
+  @media (min-width:900px){ .post { grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); } }
+
+  .shots { display:flex; gap:0.5rem; overflow-x:auto; scroll-snap-type:x proximity; border-radius:var(--r-sm); }
+  .shots img { height:clamp(200px,52vw,260px); width:auto; max-width:none; border-radius:var(--r-sm);
+               background:var(--p-line); scroll-snap-align:start; }
+  .post-ig .meta { margin-top:0.8rem; font-size:0.85rem; color:var(--gray-text); }
+  .post-ig .meta a { font-weight:600; }
+  .caption { margin-top:0.8rem; font-size:0.92rem; line-height:1.6; white-space:pre-line; overflow-wrap:anywhere;
+             max-height:16rem; overflow-y:auto; }
+
+  .doubt { font-weight:600; font-size:1.05rem; line-height:1.45; margin-bottom:1.4rem; }
+  .as { display:grid; gap:0.5rem; margin-bottom:1.35rem; }
+  .as label { display:flex; align-items:center; gap:0.6rem; min-height:48px; padding:0.5rem 0.8rem; cursor:pointer;
+              border:1px solid var(--p-line); border-radius:var(--r-sm); font-size:0.92rem; font-weight:600; line-height:1.3; }
+  .as label:has(:checked) { border-color:var(--red); box-shadow:inset 0 0 0 1px var(--red); }
+  .as input { width:18px; height:18px; margin:0; flex:none; accent-color:var(--red); }
+  @media (min-width:620px){ .as { grid-template-columns:repeat(3,1fr); } }
+  .post-do fieldset { margin:0; }
+  .post-do textarea { min-height:96px; }
+  .pair { display:grid; gap:0 1rem; }
+  @media (min-width:620px){ .pair { grid-template-columns:1fr 1fr; } }
+  .post-do .btn-row { margin-top:0.5rem; }
+  @media (max-width:559px){
+    .post-do .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; }
+    .post-do .btn-row .btn { padding-inline:0.5rem; text-align:center; }
+    .post-do .btn-row .btn[type="submit"], .post-do .btn-row .btn:nth-child(2):last-of-type { grid-column:1 / -1; }
+  }
+
+  /* --- a post in a list --- */
+  .line { display:grid; grid-template-columns:64px minmax(0,1fr); gap:0.4rem 1rem; align-items:center;
+          padding-block:1.1rem 0.6rem; border-bottom:1px solid var(--p-line); }
+  .line > img, .line > .noimg { width:64px; height:80px; object-fit:cover; border-radius:var(--r-sm); background:var(--p-line); }
+  .line h3 { font-size:1.02rem; line-height:1.35; overflow-wrap:anywhere;
+             display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  .line .meta { margin-top:0.25rem; font-size:0.86rem; color:var(--gray-text); }
+  .line .acts { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:0 1.2rem; }
+  .line .acts > * { display:inline-flex; align-items:center; min-height:44px; padding:0; background:none; border:0; cursor:pointer;
+             font-family:inherit; font-size:0.9rem; font-weight:600; line-height:1.3; color:var(--red); }
+  .line .acts > *:hover { text-decoration:underline; text-underline-offset:0.2em; }
+  @media (min-width:900px){
+    .line { grid-template-columns:64px minmax(0,1fr) auto; padding-block:1.1rem; }
+    .line .acts { grid-column:auto; justify-content:flex-end; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="nav-wrap">
+    <a class="logo" href="index.html"><img src="assets/lads_logo.png" alt="LADS, Lebanese Association of Dental Students"></a>
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false" onclick="var n=document.getElementById('nav');var o=n.classList.toggle('open');this.setAttribute('aria-expanded',o);">&#9776;</button>
+    <nav id="nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="committees.html">Committees</a></li>
+        <li><a href="resources.html">Resources</a></li>
+        <li><a href="news.html">News</a></li>
+        <li><a href="account.html" data-portal-link class="active">Portal</a></li>
+        <li><a href="join.html" class="btn-join">Join LADS</a></li>
+      </ul>
+    </nav>
+    <button class="theme-toggle" id="themeBtn" type="button" aria-label="Switch between light and dark mode" title="Switch theme">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>
+    </button>
+    <button class="theme-toggle" id="signOutBtn" type="button" hidden
+            aria-label="Sign out" title="Sign out">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4.5h3.6a1.4 1.4 0 0 1 1.4 1.4v12.2a1.4 1.4 0 0 1-1.4 1.4H15"/><path d="M10 8.2 6.2 12 10 15.8M6.2 12H15"/></svg>
+    </button>
+  </div>
+</header>
+<main id="main">
+
+<section>
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:0;">
+      <p class="eyebrow">Board tools</p>
+      <h1 class="h-sec">Instagram posts.</h1>
+    </div>
+
+    <p id="loading" class="muted" style="margin-top:2rem;">Loading&hellip;</p>
+
+    <div id="denied" hidden class="ig-alert">
+      <p><strong>This page is for board members.</strong></p>
+      <p style="margin-top:0.5rem;">If you should have access, ask an Executive Committee member to update your role.</p>
+      <p style="margin-top:1rem;"><a href="account.html" class="btn btn-outline">Back to your account</a></p>
+    </div>
+
+    <div id="app" hidden>
+      <p id="status" class="muted" style="margin-top:1rem;"></p>
+      <p id="trouble" class="ig-alert" hidden></p>
+      <p id="msg" class="form-msg" role="status" aria-live="polite" tabindex="-1"></p>
+
+      <div class="ig-filter" id="filter" role="group" aria-label="Which posts to show">
+        <button type="button" data-tab="waiting" aria-pressed="true">Waiting for you<span class="n"></span></button>
+        <button type="button" data-tab="published" aria-pressed="false">On the website<span class="n"></span></button>
+        <button type="button" data-tab="rest" aria-pressed="false">Everything else<span class="n"></span></button>
+      </div>
+      <p class="ig-note" id="note"></p>
+      <div id="list"></div>
+
+      <p style="margin-top:3rem;"><a href="account.html" class="btn btn-outline">Back to your account</a></p>
+    </div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <img src="assets/lads_logo.png" alt="LADS">
+      <h4>LADS</h4>
+      <p>Lebanese Association of Dental Students<br>Beirut, Lebanon</p>
+    </div>
+    <div>
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="committees.html">Committees</a></li>
+        <li><a href="join.html">Membership</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Connect</h4>
+      <ul>
+        <li><a href="https://www.instagram.com/lads.ngo" target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href="https://www.facebook.com/lebaneseassociationofdentalstudents" target="_blank" rel="noopener">Facebook</a></li>
+        <li><a href="https://www.linkedin.com/company/lebanese-association-of-dental-students" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="mailto:info@ladslb.org">info@ladslb.org</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="foot-bottom">THE LEBANESE ASSOCIATION OF DENTAL STUDENTS IS A NON-PROFIT NGO REGISTERED IN LEBANON, REPRESENTING THE INTERESTS OF DENTAL STUDENTS SINCE ITS FOUNDATION IN 2015.
+      <span class="foot-credit">Designed and built by Riad Jawhar.</span></p>
+  </div>
+</footer>
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  if(!btn) return;
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function current(){
+    var set = root.getAttribute('data-theme');
+    if(set) return set;
+    return mq.matches ? 'dark' : 'light';
+  }
+  function paint(){
+    var dark = current()==='dark';
+    btn.querySelector('.moon').style.display = dark ? 'none' : 'block';
+    btn.querySelector('.sun').style.display  = dark ? 'block' : 'none';
+  }
+  var saved=null; try{saved=localStorage.getItem('lads-theme');}catch(e){}
+  if(saved) root.setAttribute('data-theme',saved);
+  paint();
+  mq.addEventListener && mq.addEventListener('change', paint);
+  btn.addEventListener('click', function(){
+    var next = current()==='dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try{localStorage.setItem('lads-theme', next);}catch(e){}
+    paint();
+  });
+})();
+</script>
+<script>
+/* The big red button is the one call to action in the header, so it should
+   always be the next thing this visitor needs. A signed-in member does not
+   need "Join LADS"; they need the portal. Supabase stores its session in
+   localStorage, so this reads it directly rather than loading the client on
+   every public page for one cosmetic decision. Nothing here grants access:
+   the portal pages check the session properly on arrival. */
+(function(){
+  var join = document.querySelector('nav a.btn-join');
+  if(!join) return;
+  /* supabase-js splits a session it cannot fit in one localStorage value
+     across sb-<ref>-auth-token.0, .1 and so on. Matching only the bare key
+     missed every chunked session, so a signed-in member kept seeing "Join
+     LADS" and no sign-out button until a reload rewrote the token whole.
+     Collect the chunks, reassemble them in index order, then parse. */
+  var live = false;
+  try{
+    var parts = {};
+    for(var i=0;i<localStorage.length;i++){
+      var k = localStorage.key(i);
+      var m = /^(sb-.+-auth-token)(?:\.(\d+))?$/.exec(k);
+      if(!m) continue;
+      if(!parts[m[1]]) parts[m[1]] = [];
+      parts[m[1]][m[2] ? Number(m[2]) : 0] = localStorage.getItem(k) || '';
+    }
+    for(var base in parts){
+      if(!Object.prototype.hasOwnProperty.call(parts, base)) continue;
+      /* One unreadable token must not decide the whole header, so each is
+         parsed on its own rather than inside a single try that returns. */
+      try{
+        var v = JSON.parse(parts[base].join('') || 'null');
+        var s = v && (v.currentSession || v);
+        var exp = s && s.expires_at;
+        if(exp && exp * 1000 > Date.now()) live = true;
+      }catch(e){}
+    }
+  }catch(e){ return; }
+  if(!live) return;
+  var plain = document.querySelector('nav a[data-portal-link]');
+  var here = plain && plain.classList.contains('active');
+  join.setAttribute('href', (join.getAttribute('href').charAt(0) === '/' ? '/' : '') + 'account.html');
+  join.textContent = 'Portal';
+  if(here){ join.classList.add('active'); join.setAttribute('aria-current','page'); }
+  if(plain && plain.parentElement) plain.parentElement.style.display = 'none';
+
+  /* Signing out was two levels down, on the profile page, which is not where
+     anyone looks for it. It sits in the header now, and only once there is a
+     session to end. The click loads supabase-js on demand, so a public page
+     still ships no client to a visitor who never signs in. */
+  var out = document.getElementById('signOutBtn');
+  if(!out) return;
+  out.hidden = false;
+  out.addEventListener('click', function(){
+    out.disabled = true;
+    var base = join.getAttribute('href').charAt(0) === '/' ? '/' : '';
+    function done(){ location.href = base + 'index.html'; }
+    function bye(){
+      try{
+        window.supabase
+          .createClient('https://fazswkdinsbqymgwlebr.supabase.co',
+                        'sb_publishable_O36-PFnAMT9-E_tlXtdYBQ_tISXojd6')
+          .auth.signOut().then(done, done);
+      }catch(e){ done(); }
+    }
+    if(window.supabase){ bye(); return; }
+    var t = document.createElement('script');
+    t.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    t.onload = bye;
+    t.onerror = function(){
+      /* No network for the CDN: clear the stored session so this browser is
+         signed out either way, then leave. */
+      /* Chunked keys end in .0, .1 and so on, so clear those too or the
+         browser stays signed in with the CDN unreachable. */
+      try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i);
+        if(/^sb-.+-auth-token(\.\d+)?$/.test(k)) localStorage.removeItem(k); } }catch(e){}
+      done();
+    };
+    document.head.appendChild(t);
+  });
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
+
+import { sb, SUPABASE_URL, requireAuth, getProfile, fmtDate, escapeHtml, say } from "./js/portal.js";
+const $ = id => document.getElementById(id);
+
+/* Matches can_manage_media() in the database, which is what decides. */
+const BOARD = ["committee_head", "treasurer", "executive", "admin", "super_admin"];
+const STORAGE = SUPABASE_URL + "/storage/v1/object/public/media/";
+const EXEC = "executive";   // stored as no committee, as everywhere else
+
+const NOTES = {
+  waiting: "The website was not sure about these. Check the details and publish. Wall only keeps a post " +
+           "on the Instagram wall. Hide removes it from the website.",
+  published: "Filed from Instagram, by the website or by the board. Newest first.",
+  rest: "Greetings, reminders and posts from before the website started filing them. " +
+        "You can still file any of these.",
+};
+
+let posts = [], events = [], committees = [], tab = "waiting", open = null;
+
+async function load() {
+  const [p, e, c, s] = await Promise.all([
+    sb.from("instagram_posts")
+      .select("*, event:events!event_id(slug,title,summary,starts_at,committee_id,location,partners,published)," +
+              "match:events!match_event_id(slug,title,published), news(title,body)")
+      .order("posted_at", { ascending: false }).limit(200),
+    sb.from("events").select("id,title,starts_at").eq("published", true).order("starts_at", { ascending: false }),
+    sb.from("committees").select("id,name").order("sort_order"),
+    sb.from("instagram_state").select("last_run_at,last_error"),
+  ]);
+  const failed = [p, e, c, s].find(r => r.error);
+  if (failed) {
+    console.error(failed.error);
+    $("loading").textContent = "This page could not be loaded. If the Instagram connection has not been " +
+      "set up yet, the steps are in docs/INSTAGRAM_SETUP.md.";
+    return false;
+  }
+  posts = p.data; events = e.data; committees = c.data;
+  showStatus(s.data[0]);
+  render();
+  return true;
+}
+
+function showStatus(s) {
+  const at = s && s.last_run_at;
+  $("status").textContent = at
+    ? "Last checked " + fmtDate(at) + " at " +
+      new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) +
+      ". The website looks for new posts once a day."
+    : "The website has not checked Instagram yet.";
+  /* A day and a half: one missed run, not a late one. */
+  const quiet = at && Date.now() - new Date(at) > 36 * 3600 * 1000;
+  $("trouble").hidden = !(s && s.last_error) && !quiet;
+  $("trouble").textContent = s && s.last_error
+    ? "The last check had a problem. " + s.last_error
+    : "No check has run since then. The daily schedule may be off.";
+}
+
+/* ----------------------------------------------------------------- lists */
+
+/* A post deleted on Instagram before anyone decided on it needs no decision.
+   One already published still does. */
+const isWaiting = p => p.status === "held" ? !p.removed_at : p.status === "published" && !!p.doubt;
+
+/* The Events page can unpublish or delete an activity too, so this looks at the
+   entry itself. */
+const isLive = p => p.status === "published" &&
+  (p.kind === "news" ? !!p.news : (p.match || p.event || {}).published === true);
+
+const IN = {
+  waiting: isWaiting,
+  published: p => isLive(p) && !isWaiting(p),
+  rest: p => !isLive(p) && !isWaiting(p),
+};
+
+const src = path => escapeHtml(STORAGE + path);
+const gist = p => p.caption.replace(/#[\p{L}\p{M}\p{N}_]+/gu, "").replace(/\s+/g, " ").trim() || "No caption";
+const committeeName = id => (committees.find(c => c.id === id) || { name: "Executive Committee" }).name;
+
+/* What is on the website now. The board may have corrected an activity on the
+   Events page since it was filed, so the live record wins over the post's own. */
+function details(p) {
+  if (p.kind === "news" && p.news) return { ...p, title: p.news.title, summary: p.news.body };
+  if (p.kind === "activity" && !p.match_event_id && p.event) {
+    return { ...p, ...p.event, event_date: new Date(p.event.starts_at)
+      .toLocaleDateString("en-CA", { timeZone: "Asia/Beirut" }) };
+  }
+  return p;
+}
+
+function render() {
+  document.querySelectorAll("#filter button").forEach(b => {
+    b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
+    b.querySelector(".n").textContent = posts.filter(IN[b.dataset.tab]).length;
+  });
+  const rows = posts.filter(IN[tab]);
+  $("note").textContent = rows.length ? NOTES[tab] : "";
+  $("list").innerHTML = rows.length
+    ? rows.map(p => p.id === open || tab === "waiting" && p.status === "held" ? editor(p) : line(p)).join("")
+    : '<p class="muted" style="margin-top:2rem;">' +
+      (tab === "waiting" ? "Nothing is waiting for you." : "Nothing here yet.") + "</p>";
+  document.querySelectorAll("#list form").forEach(showFields);
+}
+
+function line(p) {
+  const d = details(p);
+  const live = isLive(p);
+  const where = live
+      ? p.kind === "news" ? "News" : p.match ? "Photographs added to an activity" : committeeName(d.committee_id)
+      : p.status === "published" ? "Taken off on the Events page"
+      : p.removed_at ? "Deleted on Instagram"
+      : { hidden: "Hidden", new: "Not sorted yet" }[p.status] || "Wall only";
+  const page = p.kind === "news" ? "news.html"
+      : "event.html?e=" + encodeURIComponent((p.match || p.event || {}).slug || "");
+  const title = live ? (p.match ? p.match.title : d.title) : gist(p);
+  return `<div class="line" data-id="${escapeHtml(p.id)}">
+    ${p.images.length ? `<img src="${src(p.images[0])}" alt="" loading="lazy">` : '<span class="noimg"></span>'}
+    <div>
+      <h3 dir="auto">${escapeHtml(title)}</h3>
+      <p class="meta">${escapeHtml(where)} &middot; posted ${escapeHtml(fmtDate(p.posted_at))}</p>
+      ${isWaiting(p) ? `<p class="meta"><strong>${escapeHtml(p.doubt)}</strong></p>` : ""}
+    </div>
+    <div class="acts">
+      ${live ? `<a href="${escapeHtml(page)}">See it</a>` : ""}
+      ${p.removed_at ? "" : `<a href="${escapeHtml(p.permalink)}" target="_blank" rel="noopener">Instagram</a>`}
+      ${isWaiting(p)
+        ? '<button type="button" data-act="keep">Leave it up</button><button type="button" data-act="hide">Take it down</button>'
+        : live
+        ? '<button type="button" data-act="open">Correct</button><button type="button" data-act="wall">Take it down</button>'
+        : '<button type="button" data-act="open">File it</button>' + (p.removed_at ? "" : p.status === "hidden"
+          ? '<button type="button" data-act="wall">Show on the wall</button>'
+          : '<button type="button" data-act="hide">Hide</button>')}
+    </div>
+  </div>`;
+}
+
+/* ---------------------------------------------------------------- editor */
+
+function editor(p) {
+  const d = details(p);
+  const id = "p" + escapeHtml(p.id);
+  const as = p.kind === "news" ? "news" : p.match_event_id ? "match" : "new";
+  /* Undecided and "the Executive ran it" look the same in the database. Only a
+     filed activity is known to mean the second. */
+  const committee = d.committee_id || (p.event ? EXEC : "");
+  const val = x => escapeHtml(x || "");
+  const radio = (value, label) => `<label><input type="radio" name="as" value="${value}"${
+    as === value ? " checked" : ""}>${label}</label>`;
+  const option = (value, label, chosen) => `<option value="${escapeHtml(value)}"${
+    value === chosen ? " selected" : ""}>${escapeHtml(label)}</option>`;
+
+  return `<article class="post" data-id="${escapeHtml(p.id)}">
+    <div class="post-ig">
+      <div class="shots">${p.images.map((path, i) =>
+        `<img src="${src(path)}" alt="Photograph ${i + 1} of ${p.images.length}">`).join("")}</div>
+      <p class="meta">Posted ${escapeHtml(fmtDate(p.posted_at))}${
+        p.images.length > 1 ? ` &middot; ${p.images.length} photographs` : ""}${
+        p.media_type === "VIDEO" ? " &middot; video, only this still is kept" : ""}<br>
+        <a href="${escapeHtml(p.permalink)}" target="_blank" rel="noopener">Open on Instagram</a></p>
+      <p class="caption" dir="auto" tabindex="0">${escapeHtml(p.caption || "No caption")}</p>
+    </div>
+    <form class="post-do" novalidate>
+      ${p.doubt ? `<p class="doubt">${escapeHtml(p.doubt)}</p>` : ""}
+      <fieldset>
+        <legend>File it as</legend>
+        <div class="as">
+          ${radio("new", "New activity")}
+          ${radio("match", "Photographs for an existing activity")}
+          ${radio("news", "News")}
+        </div>
+      </fieldset>
+      <div class="form-field" data-for="match">
+        <label for="${id}-match">Which activity</label>
+        <select id="${id}-match" name="match"><option value="">Choose an activity</option>${events
+          .filter(e => e.id !== p.event_id)
+          .map(e => option(e.id, e.title + ", " + fmtDate(e.starts_at), p.match_event_id)).join("")}</select>
+      </div>
+      <div class="form-field" data-for="new news">
+        <label for="${id}-title">Title</label>
+        <input type="text" id="${id}-title" name="title" maxlength="120" value="${val(d.title)}">
+      </div>
+      <div class="pair" data-for="new">
+        <div class="form-field">
+          <label for="${id}-date">Date it took place</label>
+          <input type="date" id="${id}-date" name="date" value="${val(d.event_date)}">
+        </div>
+        <div class="form-field">
+          <label for="${id}-committee">Committee</label>
+          <select id="${id}-committee" name="committee"><option value="">Choose a committee</option>${
+            committees.map(c => option(c.id, c.name, committee)).join("")}${
+            option(EXEC, "Executive Committee", committee)}</select>
+        </div>
+      </div>
+      <div class="form-field" data-for="new news">
+        <label for="${id}-summary">Summary</label>
+        <textarea id="${id}-summary" name="summary" maxlength="600">${val(d.summary)}</textarea>
+      </div>
+      <div class="pair" data-for="new">
+        <div class="form-field">
+          <label for="${id}-location">Place, optional</label>
+          <input type="text" id="${id}-location" name="location" maxlength="120" value="${val(d.location)}">
+        </div>
+        <div class="form-field">
+          <label for="${id}-partners">Partners, optional</label>
+          <input type="text" id="${id}-partners" name="partners" maxlength="200" value="${val(d.partners)}">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn">${isLive(p) ? "Save" : "Publish"}</button>
+        ${isWaiting(p)
+          ? '<button type="button" class="btn btn-outline" data-act="wall">Wall only</button>' +
+            '<button type="button" class="btn btn-outline" data-act="hide">Hide</button>'
+          : '<button type="button" class="btn btn-outline" data-act="close">Cancel</button>'}
+      </div>
+      <p class="form-msg" data-msg role="status" aria-live="polite"></p>
+    </form>
+  </article>`;
+}
+
+function showFields(form) {
+  const as = form.elements.as.value;
+  form.querySelectorAll("[data-for]").forEach(el => { el.hidden = !el.dataset.for.split(" ").includes(as); });
+}
+
+/* The first thing missing, as [field name, what to say]. */
+function missing(f, as) {
+  if (as === "match") return f.match.value ? null : ["match", "Choose the activity these photographs belong to."];
+  if (!f.title.value.trim()) return ["title", "Give it a title."];
+  if (as === "news") return null;
+  if (!f.date.value) return ["date", "Set the date it took place."];
+  if (!f.committee.value) return ["committee", "Choose the committee that ran it."];
+  return null;
+}
+
+/* --------------------------------------------------------------- actions */
+
+const DONE = {
+  publish: "It is on the website now.",
+  wall: "Done. It stays on the Instagram wall only.",
+  hide: "Done. It is off the website. You can bring it back from Everything else.",
+  keep: "Done. It stays on the website.",
+};
+
+async function act(id, action, fields, box, out) {
+  box.querySelectorAll("button").forEach(b => { b.disabled = true; });
+  say($("msg"), "");
+  say(out, "Saving\u2026");
+  const { error } = await sb.rpc("review_instagram_post", { p_id: id, p_action: action, p_fields: fields || {} });
+  if (error) {
+    console.error(error);
+    box.querySelectorAll("button").forEach(b => { b.disabled = false; });
+    say(out, "Could not save: " + error.message, "error");
+    return;
+  }
+  open = null;
+  await load();
+  /* The post has just left this list, and focus with it. */
+  say($("msg"), DONE[action], "success");
+  $("msg").focus();
+}
+
+$("list").addEventListener("submit", e => {
+  e.preventDefault();
+  const form = e.target, f = form.elements, as = f.as.value;
+  const out = form.querySelector("[data-msg]");
+  const gap = missing(f, as);
+  if (gap) { say(out, gap[1], "error"); f[gap[0]].focus(); return; }
+  act(form.closest("[data-id]").dataset.id, "publish", as === "match" ? { match_event_id: f.match.value } : {
+    kind: as === "news" ? "news" : "activity",
+    title: f.title.value,
+    summary: f.summary.value,
+    event_date: as === "new" ? f.date.value : "",
+    committee_id: as === "new" && f.committee.value !== EXEC ? f.committee.value : "",
+    location: as === "new" ? f.location.value : "",
+    partners: as === "new" ? f.partners.value : "",
+  }, form, out);
+});
+
+$("list").addEventListener("change", e => {
+  if (e.target.name === "as") showFields(e.target.form);
+});
+
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]");
+  if (!b) return;
+  const box = b.closest("[data-id]"), id = box.dataset.id;
+  if (b.dataset.act === "open" || b.dataset.act === "close") {
+    open = b.dataset.act === "open" ? id : null;
+    say($("msg"), "");
+    render();
+    const now = document.querySelector(`#list [data-id="${CSS.escape(id)}"]`);
+    now.scrollIntoView({ block: "nearest" });
+    now.querySelector(open ? "input:checked" : '[data-act="open"]').focus({ preventScroll: true });
+    return;
+  }
+  act(id, b.dataset.act, null, box, box.querySelector("[data-msg]") || $("msg"));
+});
+
+$("filter").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  tab = b.dataset.tab;
+  open = null;
+  say($("msg"), "");
+  render();
+});
+
+/* Last, because the awaits below run the rest of the page's code, and a const
+   does not exist until its own line has been reached. */
+const session = await requireAuth();
+if (session) {
+  const profile = await getProfile();
+  if (!profile || !BOARD.includes(profile.role)) {
+    $("loading").hidden = true;
+    $("denied").hidden = false;
+  } else if (await load()) {
+    $("loading").hidden = true;
+    $("app").hidden = false;
+  }
+}
+
+</script>
+</body>
+</html>

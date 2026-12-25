@@ -13,5 +13,13 @@
     // A path that matches no file renders the styled 404 page rather than a
     // bare Cloudflare error.
     "not_found_handling": "404-page"
+  },
+  // Lets Cloudflare shrink photographs kept in the public media bucket, for the
+  // Instagram wall. See photo() in site/js/instagram.js.
+  "images": {
+    "url_transformations": {
+      "enabled": true,
+      "allowed_origins": ["fazswkdinsbqymgwlebr.supabase.co/storage/v1/object/public/media/"]
+    }
   }
 }

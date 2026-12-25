@@ -67,10 +67,11 @@
   <div class="wrap">
     <div class="split">
       <div class="split-head">
-        <p class="eyebrow">2026</p>
+        <p class="eyebrow" id="news-when">2026</p>
         <h2 class="h-sub">Announcements from the Board.</h2>
       </div>
-      <!-- To add a news item: copy an .entry block, update date, title, text -->
+      <!-- News from Instagram is added above these by js/instagram.js. To add
+           an item by hand: copy an .entry block, update date, title, text -->
       <div class="timeline">
         <article class="entry">
           <span class="date">2026</span>
@@ -89,6 +90,17 @@
         </article>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="tint" id="wall" hidden>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow">Instagram</p>
+      <h2 class="h-sec">Straight from our feed.</h2>
+    </div>
+    <ul class="ig-wall"></ul>
+    <div class="btn-row"><a href="https://www.instagram.com/lads.ngo" class="btn btn-outline" target="_blank" rel="noopener">Follow @lads.ngo</a></div>
   </div>
 </section>
 
@@ -232,6 +244,11 @@
     document.head.appendChild(t);
   });
 })();
+</script>
+<script type="module">
+import { showNews, showWall } from "./js/instagram.js";
+showNews();
+showWall(12);
 </script>
 </body>
 </html>
