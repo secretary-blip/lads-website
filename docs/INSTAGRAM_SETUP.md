@@ -74,14 +74,14 @@ means Meta has nothing to review.
 
 ## 3. Get a Claude key
 
-Claude reads each new post and decides what it is, for one to two cents a post.
+Claude reads each new post and decides what it is, for about three cents a post.
 
 1. Sign in at platform.claude.com with an address the board keeps, not a personal
    one.
-2. Add credit under **Billing**. The smallest amount lasts well over a hundred
-   posts, and credit expires after a year. If LADS already pays for a Claude Team
-   plan, or yours is Max, the plan includes monthly API credits: link them from
-   your Claude billing settings and there is nothing to buy.
+2. Add credit under **Billing**. The smallest amount, 5 USD, lasts well over a
+   hundred posts, and credit expires after a year. If LADS already pays for a
+   Claude Team plan, or yours is Max, the plan includes monthly API credits: link
+   them from your Claude billing settings and there is nothing to buy.
 3. **API keys** → **Create key**. If it offers a service account, choose that, so
    the key does not stop when one person leaves. Pick the longest expiry and write
    the date in the handover notes.
@@ -195,8 +195,8 @@ by itself.
 free storage lasts.
 
 **No member data.** What goes to Claude is the caption and first picture of a post
-that is already public, and the titles and dates of recent activities. Nothing
-about members leaves the database.
+that is already public, and the titles and dates of recent activities. Anthropic
+deletes them within 30 days. Nothing about members leaves the database.
 
 **No instant updates.** Once an evening leaves time to fix a typo on Instagram
 before the website copies it.

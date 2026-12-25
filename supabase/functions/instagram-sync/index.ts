@@ -25,8 +25,8 @@ import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 
 const env = (name: string) => Deno.env.get(name) ?? "";
 const SUPABASE_URL = env("SUPABASE_URL");
-/* Supabase sets this one itself. It replaces the service_role key, which goes
-   away in 2027, and is sent as apikey alone, never as a Bearer token. */
+/* Supabase sets this one itself. It replaces the service_role key, which is
+   being retired in 2027, and is sent as apikey alone, never as a Bearer token. */
 const SECRET_KEY = JSON.parse(env("SUPABASE_SECRET_KEYS") || "{}").default ?? "";
 const GRAPH = "https://graph.facebook.com/v26.0";
 const ALERTS = env("INSTAGRAM_ALERTS") || "info@ladslb.org";
@@ -261,7 +261,7 @@ async function sort(post: Media, events: KnownEvent[]): Promise<Sorted> {
     .join("\n");
 
   const reply = await claude.beta.messages.create({
-    model: "claude-sonnet-5-6",
+    model: "claude-opus-5-6",
     max_tokens: 8000,
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",
