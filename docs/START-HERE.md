@@ -1,5 +1,9 @@
 # START HERE
 
+> **Completed. This file is kept as a record.** These were the steps for the launch,
+> so please do not run them again on the live database. The current board positions
+> and how to assign them are described in `docs/BOARD_SETUP.md`.
+
 Everything needed to get the LADS portal live, in order. About 75 minutes.
 
 You have two files in this folder and nothing else. `lads-repo.zip` is the whole

@@ -1,5 +1,9 @@
 # Architecture migration
 
+> **Completed. This file is kept as a record.** These were the steps for the launch,
+> so please do not run them again on the live database. The current board positions
+> and how to assign them are described in `docs/BOARD_SETUP.md`.
+
 **Nothing is dropped.** `registrations` is copied out and renamed to
 `registrations_archive`. If any of this is wrong, the original rows are still
 there to compare against. You drop it yourself, later, once you have checked.

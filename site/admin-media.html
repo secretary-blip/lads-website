@@ -128,8 +128,8 @@
     <p id="loading" class="muted" style="margin-top:2rem;">Loading&hellip;</p>
 
     <div id="denied" hidden class="notice" style="margin-top:2rem;">
-      <p><strong>This page is for board members.</strong></p>
-      <p style="margin-top:0.5rem;">If you should have access, ask an Executive Committee member to update your role.</p>
+      <p><strong>This page is for the Executive Committee, Editorial and Social Media.</strong></p>
+      <p style="margin-top:0.5rem;">If you should have access, please ask the General Secretary to check your position on the Board page.</p>
       <p style="margin-top:1rem;"><a href="account.html" class="btn btn-outline">Back to your account</a></p>
     </div>
 
@@ -303,13 +303,13 @@
     }
     if(window.supabase){ bye(); return; }
     var t = document.createElement('script');
-    t.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    t.src = 'js/vendor/supabase-2.120.0.js';
     t.onload = bye;
     t.onerror = function(){
-      /* No network for the CDN: clear the stored session so this browser is
-         signed out either way, then leave. */
+      /* No network: clear the stored session so this browser is signed out
+         either way, then leave. */
       /* Chunked keys end in .0, .1 and so on, so clear those too or the
-         browser stays signed in with the CDN unreachable. */
+         browser stays signed in with the library out of reach. */
       try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i);
         if(/^sb-.+-auth-token(\.\d+)?$/.test(k)) localStorage.removeItem(k); } }catch(e){}
       done();
@@ -318,14 +318,13 @@
   });
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase-2.120.0.js"></script>
 <script type="module">
 
-import { sb, SUPABASE_URL, requireAuth, getProfile, fmtDate, escapeHtml, say } from "./js/portal.js";
+import { sb, SUPABASE_URL, requireAuth, fmtDate, escapeHtml, say } from "./js/portal.js";
 
 const $ = id => document.getElementById(id);
 const STORAGE = SUPABASE_URL + "/storage/v1/object/public/media/";
-const BOARD = ["committee_head", "treasurer", "executive", "admin", "super_admin"];
 
 /* One row per photograph, held here until Save. Every edit changes this array
    and nothing else, so Discard is just a reload and Save is one diff. */
@@ -352,8 +351,9 @@ function ask(title, body) {
 
 const session = await requireAuth();
 if (session) {
-  const profile = await getProfile();
-  if (!profile || !BOARD.includes(profile.role)) {
+  /* The database decides, with the same question that guards the photographs. */
+  const { data: ok } = await sb.rpc("can_manage_media");
+  if (!ok) {
     $("loading").hidden = true;
     $("denied").hidden = false;
   } else {

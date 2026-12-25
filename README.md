@@ -20,9 +20,9 @@ a dependency released a new major version while everyone was on holiday. Open a
 file, change it, push. Anyone who has done a web tutorial can maintain this.
 
 **Permissions live in the database, not in the pages.**
-Every rule about who can see what is a row-level security policy in
-`db/`. If a future board rewrites the entire front end, member data stays
-protected, because the protection was never in the front end.
+Every rule about who can see what is a policy or a function in `db/`. If a future
+board rewrites the entire front end, member data stays protected, because the
+protection was never in the front end.
 
 **Membership is recorded per academic year.**
 A member who joins in 2026 still has a visible record in 2031, across five
@@ -33,7 +33,7 @@ different boards. That continuity is the point of the whole portal.
 ## Layout
 
 ```
-site/     the public website and portal. This is what Netlify publishes
+site/     the public website and portal. This is what Cloudflare publishes
 db/       database migrations, run in order in the Supabase SQL Editor
 docs/     setup guide, handover notes, specification
 ```
@@ -48,7 +48,7 @@ them to be downloadable from the website.
 
 1. Edit the file in `site/`
 2. Commit and push to `main`
-3. Netlify deploys it within a minute or so
+3. Cloudflare publishes it within a minute or two
 
 That is the whole process. There is no build to run and no server to restart.
 
@@ -70,7 +70,8 @@ under Supabase → Authentication → URL Configuration → Redirect URLs.
 
 | What | Used for | Where it is managed |
 |---|---|---|
-| **Netlify** | Hosting, deploys from this repository | app.netlify.com |
+| **Cloudflare** | Hosting, publishes this repository | dash.cloudflare.com |
+| **Netlify** | A trial copy of each pull request | app.netlify.com |
 | **Supabase** | Database, accounts, file storage | supabase.com |
 | **Resend** | Sending sign-in and password emails | resend.com |
 | **Namecheap** | The ladslb.org domain and DNS | namecheap.com |
@@ -84,17 +85,12 @@ single point of failure. Do not let that happen again.
 
 ## Database
 
-Run these in the Supabase SQL Editor in order. Each is safe to run more than once.
+The files in `db/` are numbered, and each is pasted into the Supabase SQL Editor
+once, lowest number first. **Never run an older one again**, because it would restore
+older rules. `db/README.md` describes each file and how to repair this.
 
-| File | What it does |
-|---|---|
-| `db/01_schema.sql` | Tables, roles, and all row-level security policies |
-| `db/02_dues_bridge.sql` | Connects public registrations to member accounts |
-| `db/03_auth_update.sql` | Password accounts, profile creation on signup |
-| `db/04_security.sql` | Closes privilege gaps found in the pre-launch audit |
-
-Full instructions, including the Supabase dashboard settings that are not in SQL,
-are in `docs/PORTAL_SETUP.md`.
+The access of each board position and the handover in September are described in
+`docs/BOARD_SETUP.md`.
 
 ---
 

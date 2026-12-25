@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board | LADS</title>
+<meta name="description" content="The LADS board members' area. Sign-in required.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#141210">
+<script src="js/theme.js"></script>
+<link rel="preload" href="assets/fonts/kufam-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/board.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<script src="js/vendor/supabase-2.120.0.js" defer></script>
+<script type="module" src="js/board.js"></script>
+<link rel="modulepreload" href="js/portal.js">
+<link rel="modulepreload" href="js/board-data.js">
+<link rel="modulepreload" href="js/board-ui.js">
+<link rel="modulepreload" href="js/board-ink.js">
+<link rel="modulepreload" href="js/board-today.js">
+<link rel="modulepreload" href="js/board-dues.js">
+<link rel="modulepreload" href="js/board-committee.js">
+<link rel="modulepreload" href="js/board-people.js">
+<link rel="modulepreload" href="js/board-idrp.js">
+<link rel="modulepreload" href="js/board-step.js">
+</head>
+<!-- The page is empty until js/board.js has asked the database who this is.
+     "closed" hides the menu until then. -->
+<body class="closed">
+<a class="skip" id="skip" href="#panel">Skip the menu</a>
+<header class="side">
+  <div class="brand">
+    <a href="index.html"><img src="assets/lads_logo_640.png" width="140" height="56" alt="LADS, back to the website"></a>
+    <button type="button" id="light"></button>
+    <button type="button" id="leave" aria-label="Sign out"></button>
+  </div>
+  <p class="who" id="who"></p>
+  <nav id="menu" aria-label="Board" tabindex="-1"></nav>
+</header>
+<nav class="home" aria-label="Back"><a id="home" href="#today">Menu</a></nav>
+<main id="panel" tabindex="-1">
+  <p class="wait">Loading&hellip;</p>
+  <noscript><p>This page needs JavaScript. Please switch it on for ladslb.org.</p></noscript>
+</main>
+<footer>
+  <p>This page contains members' personal details. Please sign out when you use a shared computer.</p>
+</footer>
+<p id="said" role="status" aria-live="polite"></p>
+</body>
+</html>

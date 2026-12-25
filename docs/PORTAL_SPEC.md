@@ -1,5 +1,9 @@
 # LADS Member Portal, Specification
 
+> This was the first plan and is kept as a record. Board positions have replaced the
+> four roles below, and one Board page has replaced the four board tools. The current
+> setup is described in `docs/BOARD_SETUP.md`.
+
 Purpose: give every LADS member a permanent, self-owned record, and give the
 board a shared tool. Built so it outlives any single board.
 

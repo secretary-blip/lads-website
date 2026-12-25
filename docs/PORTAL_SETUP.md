@@ -1,5 +1,9 @@
 # Portal setup, stage 1
 
+> **Completed. This file is kept as a record.** These were the steps for the launch,
+> so please do not run them again on the live database. The current board positions
+> and how to assign them are described in `docs/BOARD_SETUP.md`.
+
 The login and account pages are built. They will not work until the four
 Supabase settings below are configured. Roughly 15 minutes.
 

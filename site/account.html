@@ -2,14 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-116JSZSGZN"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-116JSZSGZN');
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Your account | LADS</title>
 <meta name="description" content="Your LADS membership record.">
@@ -261,13 +253,13 @@
     }
     if(window.supabase){ bye(); return; }
     var t = document.createElement('script');
-    t.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    t.src = 'js/vendor/supabase-2.120.0.js';
     t.onload = bye;
     t.onerror = function(){
-      /* No network for the CDN: clear the stored session so this browser is
-         signed out either way, then leave. */
+      /* No network: clear the stored session so this browser is signed out
+         either way, then leave. */
       /* Chunked keys end in .0, .1 and so on, so clear those too or the
-         browser stays signed in with the CDN unreachable. */
+         browser stays signed in with the library out of reach. */
       try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i);
         if(/^sb-.+-auth-token(\.\d+)?$/.test(k)) localStorage.removeItem(k); } }catch(e){}
       done();
@@ -276,19 +268,16 @@
   });
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase-2.120.0.js"></script>
 <script type="module">
 
 import { sb, requireAuth, getProfile, getMemberships,
-         duesYear, DUES_LABEL, ROLE_LABEL, isStaff, isAdmin,
+         duesYear, DUES_LABEL, ROLE_LABEL, isStaff,
          fmtDate } from "./js/portal.js";
 
 /* Board tool cards are built in JavaScript, so their icons live here. The
    member cards above are in the markup. Same set, same stroke weight. */
 const ICON = {
-  events: '<svg class="p-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>',
-  dues: '<svg class="p-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 12h.01M18 12h.01"/></svg>',
-  members: '<svg class="p-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5a6 6 0 0 1 12 0"/><path d="M16.5 6.2a3.2 3.2 0 0 1 0 6M18 19.5a6 6 0 0 0-2-4.5"/></svg>',
   review: '<svg class="p-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9 4.5V3.2h6v1.3"/><path d="M9 13l2 2 4-4"/></svg>',
   media: '<svg class="p-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M3.5 16.5l4.5-4 3.5 3 3-2.5 6 5"/></svg>'
 };
@@ -304,7 +293,7 @@ if (session) {
   } else {
     render(profile, await getMemberships());
     loadCounts();
-    journalTool(profile);
+    boardTool(profile);
   }
 }
 
@@ -363,16 +352,12 @@ function render(profile, memberships) {
   }
 
   /* --- board tools ------------------------------------------------------ */
-  if (isStaff(profile)) {
-    $("staff-tools").hidden = false;
-    $("role-note").textContent = "Signed in as " + (ROLE_LABEL[profile.role] || profile.role);
+  /* The board works from its own page, and boardTool() adds the way there. What
+     is left here changes the public website itself, which is for the Executive
+     Committee, Editorial and Social Media. */
+  if (profile.role === "super_admin" ||
+      (isStaff(profile) && ["editorial", "social_media"].includes(profile.committee_id))) {
     const tools = [];
-    if (isAdmin(profile))
-      tools.push(["Dues and payments", "Verify member payments and see who has paid.", "admin-dues.html", "Open", "dues"]);
-    if (profile.role === "super_admin")
-      tools.push(["Members and roles", "View every member and assign board roles.", "admin-members.html", "Open", "members"]);
-    tools.push(["Events", "Create, publish and take attendance.", "admin-events.html", "Open", "events"]);
-    tools.push(["Review", "Committee applications and project ideas waiting on you.", "admin-review.html", "Open", "review"]);
     tools.push(["Archive photographs", "Add, reorder and caption the photographs on the activity archive.", "admin-media.html", "Open", "media"]);
     $("tool-links").innerHTML = tools.map(([t,d,h,a,icon]) =>
       `<a class="p-action" href="${h}">${ICON[icon]}<h3>${t}</h3><p>${d}</p><span class="arrow">${a} &rarr;</span></a>`).join("");
@@ -380,21 +365,18 @@ function render(profile, memberships) {
 
 }
 
-/* The Journal Club table is for the Scientific Committee head, the Executive
-   Committee and the club's organisers, who may hold no board role. The
+/* The way to the Board page, for anybody who holds a position there. The
    database answers who that is, so this card appears for exactly the people
-   the table itself would answer. An organiser sees Board tools with this one
-   card in it and nothing else. */
-async function journalTool(profile) {
-  const { data: ok } = await sb.rpc("can_see_journal_members");
-  if (!ok) return;
-  if (!isStaff(profile)) {
-    $("staff-tools").hidden = false;
-    $("role-note").textContent = "Signed in as Journal Club organiser";
-  }
-  $("tool-links").insertAdjacentHTML("beforeend",
-    `<a class="p-action" href="admin-journal.html">${ICON.members}<h3>Journal Club members</h3>` +
-    `<p>Every sign up and their answers in one table.</p><span class="arrow">Open &rarr;</span></a>`);
+   the page itself would open for. */
+async function boardTool(profile) {
+  const { data: board, error } = await sb.rpc("my_board");
+  if (error ? !isStaff(profile) : !board.positions.length) return;
+  $("staff-tools").hidden = false;
+  $("role-note").textContent = "Signed in as " + (error ? ROLE_LABEL[profile.role]
+    : board.positions.map(p => p.committee_name ? `${p.title}, ${p.committee_name}` : p.title).join(" and "));
+  $("tool-links").insertAdjacentHTML("afterbegin",
+    `<a class="p-action" href="board.html">${ICON.review}<h3>Board page</h3>` +
+    `<p>Open your board menu and see what is waiting for you.</p><span class="arrow">Open &rarr;</span></a>`);
 }
 
 /* Counts for the tiles. Separate from render so a slow or failing count never

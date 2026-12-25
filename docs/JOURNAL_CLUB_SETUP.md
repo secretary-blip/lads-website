@@ -171,11 +171,9 @@ select * from public.journal_session_list(
 That returns name, email, phone, university, year and their answer, and it
 refuses to return anything to somebody who is not on the board.
 
-**This is a gap, and it should not last.** Nour should not be opening SQL to find
-out who is coming to her own session, for the same reason the Treasurer never
-opens Supabase. An admin page is the fix and it is not built yet. Until it is,
-the inbox is the honest answer, and it works for the numbers a first semester
-will produce.
+**The SQL Editor is no longer needed for this.** The same list is on the Journal
+Club page, `admin-journal.html`, which is on the Board page of the research officer,
+the Journal Club organisers and the Scientific Committee.
 
 ---
 

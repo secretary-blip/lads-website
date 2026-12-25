@@ -2,7 +2,7 @@
 // LADS, registration notifications
 //
 // Called by database triggers on public.memberships:
-//   status -> pending    tell the Treasurer a payment is waiting
+//   status -> pending    tell whoever may confirm it that a payment is waiting
 //   status -> paid       tell the member they are confirmed
 //   status -> rejected   tell the member what to send instead
 //
@@ -25,12 +25,22 @@
 //                    add them, which is the safe default.
 // =============================================================================
 
-const RESEND_KEY     = Deno.env.get("RESEND_API_KEY")!;
-const WEBHOOK_SECRET = Deno.env.get("WEBHOOK_SECRET")!;
-const SUPABASE_URL   = Deno.env.get("SUPABASE_URL")!;
-const SERVICE_KEY    = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const env = (name: string) => Deno.env.get(name) ?? "";
 
-const WHATSAPP  = Deno.env.get("WHATSAPP_INVITE") ?? "";
+const RESEND_KEY     = env("RESEND_API_KEY");
+const WEBHOOK_SECRET = env("WEBHOOK_SECRET");
+const SUPABASE_URL   = env("SUPABASE_URL");
+
+/* Supabase sets both of these itself. The first replaces the second, the
+   service_role key, which is being retired in 2027. It is sent as apikey
+   alone: it is not a token, so a Bearer header with it in is refused. */
+const SECRET_KEY = JSON.parse(env("SUPABASE_SECRET_KEYS") || "{}").default ?? "";
+const OLD_KEY    = env("SUPABASE_SERVICE_ROLE_KEY");
+const DB_HEADERS: Record<string, string> = SECRET_KEY
+  ? { apikey: SECRET_KEY }
+  : { apikey: OLD_KEY, Authorization: `Bearer ${OLD_KEY}` };
+
+const WHATSAPP  = env("WHATSAPP_INVITE");
 
 const FROM      = "LADS <noreply@ladslb.org>";
 const REPLY_TO  = "info@ladslb.org";
@@ -89,14 +99,22 @@ type Payload = {
   old_record: any | null;
 };
 
-/* Who should hear about payments. Read live from the database rather
-   than hard-coded, so when the Treasurer changes next year nobody has to
-   remember this file exists. */
+/* Who should hear about payments: whoever may confirm one. Read live from the
+   board positions rather than hard-coded, so when the Treasurer changes next
+   year nobody has to remember this file exists. */
 async function boardEmails(): Promise<string[]> {
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/profiles?select=email&role=in.(admin,super_admin)`,
-    { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } },
-  );
+  let res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/emails_with_power`, {
+    method: "POST",
+    headers: { ...DB_HEADERS, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_power: "money_decide" }),
+  });
+  // Before db/37 there were no positions to ask about, only roles.
+  if (res.status === 404) {
+    res = await fetch(
+      `${SUPABASE_URL}/rest/v1/profiles?select=email&role=in.(admin,super_admin)`,
+      { headers: DB_HEADERS },
+    );
+  }
   if (!res.ok) {
     console.error("Could not read board emails:", await res.text());
     return ["info@ladslb.org"];
@@ -110,24 +128,36 @@ async function person(profileId: string): Promise<Person | null> {
   const res = await fetch(
     `${SUPABASE_URL}/rest/v1/profiles?id=eq.${profileId}` +
     `&select=full_name,email,phone,university,academic_year`,
-    { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } },
+    { headers: DB_HEADERS },
   );
   if (!res.ok) { console.error("Could not read profile:", await res.text()); return null; }
   const rows = (await res.json()) as Person[];
   return rows[0] ?? null;
 }
 
+/* "Remind them" sends forty at the same moment, and Resend takes ten a second.
+   It answers 429 to the rest and says how long to wait, so they wait and try
+   again, not all at once. A 429 about the day's or the month's quota is not
+   worth waiting for. */
 async function sendEmail(to: string[], subject: string, html: string) {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${RESEND_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ from: FROM, to, subject, html, reply_to: REPLY_TO }),
-  });
-  if (!res.ok) console.error("Resend rejected the email:", await res.text());
-  return res.ok;
+  for (let tries = 1; ; tries++) {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${RESEND_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ from: FROM, to, subject, html, reply_to: REPLY_TO }),
+    });
+    if (res.ok) return true;
+    const why = await res.text();
+    if (res.status !== 429 || why.includes("quota") || tries === 6) {
+      console.error("Resend rejected the email:", why);
+      return false;
+    }
+    const wait = Number(res.headers.get("retry-after")) || 1;
+    await new Promise((done) => setTimeout(done, wait * 1000 + Math.random() * 4000));
+  }
 }
 
 /* Deliberately plain HTML. Heavy templates get clipped by Gmail and look
@@ -180,11 +210,11 @@ function esc(v: unknown) {
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
 }
 
-Deno.serve(async (req) => {
+async function handle(req: Request): Promise<Response> {
   /* Anyone can find this URL. Without a shared secret, anyone could also fire
      off emails from our domain, which would end our sending reputation in an
      afternoon. */
-  if (req.headers.get("x-webhook-secret") !== WEBHOOK_SECRET) {
+  if (!WEBHOOK_SECRET || req.headers.get("x-webhook-secret") !== WEBHOOK_SECRET) {
     return new Response("Not authorised", { status: 401 });
   }
 
@@ -236,7 +266,7 @@ Deno.serve(async (req) => {
           `<table style="width:100%;border-collapse:collapse;font-size:14px;">
             ${rows.map(([k, v]) =>
               `<tr><td style="padding:6px 12px 6px 0;color:#565656;white-space:nowrap;">${k}</td>
-                   <td style="padding:6px 0;font-weight:600;">${v}</td></tr>`).join("")}
+                   <td style="padding:6px 0;font-weight:600;">${esc(v)}</td></tr>`).join("")}
           </table>`,
           undefined,
           JC_MARK,
@@ -283,10 +313,10 @@ Deno.serve(async (req) => {
         [NRO],
         `Journal Club: ${who.full_name} ${verb}`,
         shell(
-          `${who.full_name} ${verb}`,
-          `<p style="font-size:15px;">${who.full_name}
-             (${who.university ?? "university not given"}, ${who.academic_year ?? "year not given"})
-             ${verb}${r.mode ? `, ${r.mode}` : ""}.</p>`,
+          `${esc(who.full_name)} ${verb}`,
+          `<p style="font-size:15px;">${esc(who.full_name)}
+             (${esc(who.university ?? "university not given")}, ${esc(who.academic_year ?? "year not given")})
+             ${verb}${r.mode ? `, ${esc(r.mode)}` : ""}.</p>`,
           { text: "See the session list", href: `${PORTAL}/account.html` },
           JC_MARK,
         ),
@@ -296,6 +326,9 @@ Deno.serve(async (req) => {
 
     return new Response("nothing to do");
   }
+
+  // Any other table wired to this address by mistake sends nobody anything.
+  if (payload.table !== "memberships") return new Response("nothing to do");
 
   // A membership only becomes interesting when it enters or leaves review.
   const nowPending  = rec.status === "pending";
@@ -339,10 +372,10 @@ Deno.serve(async (req) => {
             <td style="padding:6px 0;"><strong>${esc(v)}</strong></td></tr>`).join("")}
         </table>
         <p style="font-size:14px;color:#666;margin-top:18px;">
-          Their screenshot is on the dues page. Confirming it there updates their
+          Their screenshot is on the Board page. Confirming it there updates their
           account immediately and sends them a confirmation.
         </p>`,
-        { text: "Review this payment", href: `${PORTAL}/admin-dues.html` },
+        { text: "Review this payment", href: `${PORTAL}/board.html#dues` },
       ),
     );
     return new Response("ok");
@@ -411,4 +444,14 @@ Deno.serve(async (req) => {
   }
 
   return new Response("nothing to do");
+}
+
+/* The database hangs up after five seconds, and an email that waits its turn
+   takes longer. waitUntil keeps this running until it has gone. */
+declare const EdgeRuntime: { waitUntil(work: Promise<unknown>): void };
+
+Deno.serve((req) => {
+  const work = handle(req);
+  EdgeRuntime.waitUntil(work);
+  return work;
 });

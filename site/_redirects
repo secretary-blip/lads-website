@@ -6,6 +6,17 @@
 /projects.html  /about.html  301
 /projects       /about.html  301
 
+# The board works from one page now. Payment emails already sent still link to
+# the old ones.
+/admin-dues.html     /board.html#dues       302
+/admin-dues          /board.html#dues       302
+/admin-review.html   /board.html            302
+/admin-review        /board.html            302
+/admin-events.html   /board.html            302
+/admin-events        /board.html            302
+/admin-members.html  /board.html#positions  302
+/admin-members       /board.html#positions  302
+
 # A path matching nothing renders the styled 404 page. Cloudflare handles that
 # through not_found_handling in wrangler.jsonc, because a 404 status is not
 # valid in this file: only 200, 301, 302, 303, 307 and 308 are accepted.

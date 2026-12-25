@@ -3,18 +3,23 @@ Allow: /
 
 # The member portal holds personal data and payment records.
 # Nothing under it should ever appear in search results.
-Disallow: /account.html
-Disallow: /profile.html
-Disallow: /login.html
-Disallow: /signup.html
-Disallow: /forgot-password.html
-Disallow: /reset-password.html
-Disallow: /auth-callback.html
-Disallow: /pay.html
-Disallow: /interests.html
-Disallow: /events.html
-Disallow: /apply.html
-Disallow: /propose.html
+# No .html here: Cloudflare serves these pages without it, and a rule covers
+# every address that starts the same way.
+Disallow: /account
+Disallow: /profile
+Disallow: /login
+Disallow: /second-step
+Disallow: /signup
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /auth-callback
+Disallow: /pay
+Disallow: /interests
+Disallow: /events
+Disallow: /apply
+Disallow: /propose
+Disallow: /jc-join
+Disallow: /board
 Disallow: /admin-
 
 Sitemap: https://ladslb.org/sitemap.xml

@@ -1,5 +1,9 @@
 # Cutover
 
+> **Completed. This file is kept as a record.** These were the steps for the launch,
+> so please do not run them again on the live database. The current board positions
+> and how to assign them are described in `docs/BOARD_SETUP.md`.
+
 Database and site both change. Do them in one sitting, in this order. About 40
 minutes. The portal is down between step 2 and step 4, so pick a quiet hour.
 

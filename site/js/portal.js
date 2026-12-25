@@ -6,7 +6,9 @@
 export const SUPABASE_URL = "https://fazswkdinsbqymgwlebr.supabase.co";
 export const SUPABASE_KEY = "sb_publishable_O36-PFnAMT9-E_tlXtdYBQ_tISXojd6";
 
-// supabase-js is loaded from CDN as a global before this module runs
+// supabase-js is a global from js/vendor/, loaded before this module runs. Our
+// own copy, at a fixed version: a script from somebody else's server could read
+// everything a signed-in member can.
 export const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 /* ---------------------------------------------------------------- session */
@@ -19,12 +21,28 @@ export async function getSession() {
 /** Redirect to login unless signed in. Returns the session. */
 export async function requireAuth() {
   const session = await getSession();
+  const back = encodeURIComponent(location.pathname.replace(/^\//, "") + location.search);
   if (!session) {
-    const back = encodeURIComponent(location.pathname.replace(/^\//, "") + location.search);
     location.replace(`login.html?next=${back}`);
     return null;
   }
+  if (await owesSecondStep()) {
+    location.replace(`second-step.html?next=${back}`);
+    return null;
+  }
   return session;
+}
+
+/**
+ * Has this person given their password, but not yet the code from their phone?
+ *
+ * Only board members set the second step up, on the Board page. The database
+ * asks the same question again before it opens anything, so this decides which
+ * page comes next and nothing more.
+ */
+export async function owesSecondStep() {
+  const { data } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  return Boolean(data) && data.currentLevel === "aal1" && data.nextLevel === "aal2";
 }
 
 export async function signOut() {
@@ -151,10 +169,13 @@ export async function getProfile() {
   return data;
 }
 
+/* The database fills the role in from the positions somebody holds on the
+   board. It is only a word to show: nothing is allowed or refused by it. */
 export const ROLE_LABEL = {
   member: "Member",
   committee_head: "Committee Head",
-  admin: "Administrator",
+  executive: "Executive Committee",
+  admin: "Treasurer",
   super_admin: "Executive Committee",
 };
 
