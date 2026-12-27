@@ -61,7 +61,11 @@
   .as input { width:18px; height:18px; margin:0; flex:none; accent-color:var(--red); }
   @media (min-width:620px){ .as { grid-template-columns:repeat(3,1fr); } }
   .post-do fieldset { margin:0; }
-  .post-do textarea { min-height:96px; }
+  /* As tall as its text. */
+  .post-do textarea { min-height:124px; field-sizing:content; }
+  /* By id, because the site's dark mode takes the arrow off every menu. */
+  #list select { background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+                 background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%; background-size:6px 6px; background-repeat:no-repeat; }
   .pair { display:grid; gap:0 1rem; }
   @media (min-width:620px){ .pair { grid-template-columns:1fr 1fr; } }
   .post-do .btn-row { margin-top:0.5rem; }
