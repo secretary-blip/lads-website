@@ -19,51 +19,43 @@
 #
 # Cloudflare serves account.html at /account, and a rule only counts for the
 # address that was asked for. So each rule below ends in a star, which covers
-# both names. "! Cache-Control" takes back what the rules above said.
+# both names. At the longer name the rule above counts as well, and "no-store"
+# is the one that decides there.
 /admin-*
-  ! Cache-Control
   Cache-Control: no-store
 
 # Where a signed-in page may load from and send to: this website, our Supabase
 # project and Google Fonts. That leaves a script that slipped into one of these
 # pages with very few ways to carry anything out.
 /account*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /profile*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /pay*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /events*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /apply*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /propose*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /interests*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /jc-join*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
@@ -74,32 +66,26 @@
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /login*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /second-step*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /signup*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /forgot-password*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /reset-password*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
 /auth-callback*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
 
@@ -108,6 +94,5 @@
 # database to talk to. Keep it that way. If something on it stops working after
 # an edit, the browser's console says which part of this line refused it.
 /board*
-  ! Cache-Control
   Cache-Control: no-store
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'
