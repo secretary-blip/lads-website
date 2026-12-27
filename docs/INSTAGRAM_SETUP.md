@@ -12,6 +12,10 @@ Every evening the website reads the new posts from @lads.ngo and sorts each one:
 The newest posts of every kind also appear on the Instagram wall, on the homepage and
 the News page.
 
+The website understands a post best when the caption gives the date, the place and the
+committee. If there is no date, it looks for one in the ten posts before it, for
+example in the announcement. If it finds none, the post waits for the board.
+
 Posts that need a decision are in the portal, under **Instagram posts**. On the same
 page the board can edit, move or take down anything the website published by itself.
 
@@ -82,13 +86,13 @@ does not need to review the app.
 
 ## 3. Get a Claude key
 
-Claude reads each new post and decides what it is. This costs about three cents (USD)
+Claude reads each new post and decides what it is. This costs about five cents (USD)
 for each post.
 
 1. Sign in at platform.claude.com with an address that belongs to the board, so that
    the next board can still use it.
-2. Add credit under **Billing**. The smallest amount is 5 USD. It is enough for more
-   than a hundred posts, and it expires after a year. If LADS already pays for a Claude
+2. Add credit under **Billing**. The smallest amount is 5 USD. It is enough for about
+   a hundred posts, and it expires after a year. If LADS already pays for a Claude
    Team plan, or if you have a Max plan, the plan includes monthly API credits. You can
    link them in your Claude billing settings and do not need to buy any.
 3. Open **API keys** and press **Create key**. If you can choose a service account,
@@ -205,8 +209,9 @@ website catches up by itself.
 the free storage is enough.
 
 **Privacy.** No information about members is sent to Claude. It receives the caption
-and the first picture of a post that is already public, and the titles and dates of
-recent activities. Anthropic deletes them within 30 days.
+and the first picture of a post that is already public, the captions of the ten posts
+before it, and the titles, dates and committees of the activities of the last year.
+Anthropic deletes them within 30 days.
 
 **Timing.** The website checks Instagram once a day, in the evening. This leaves some
 time to correct a mistake on Instagram before the website copies the post.

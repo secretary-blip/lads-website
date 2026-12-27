@@ -154,13 +154,14 @@ grant select, insert, update on public.instagram_state to service_role;
 -- 4. What the public wall may see
 --
 -- A function, not a policy, so a visitor gets these five fields and never the
--- working notes in the rest of the row.
+-- working notes in the rest of the row. The wall shows two lines of a caption,
+-- so the end of it stays here. That is where the phone numbers usually are.
 -- -----------------------------------------------------------------------------
 create or replace function public.instagram_wall(p_limit int default 8)
 returns table (permalink text, image text, caption text, media_type text, posted_at timestamptz)
 language sql stable security definer set search_path = public
 as $$
-  select p.permalink, p.images[1], p.caption, p.media_type, p.posted_at
+  select p.permalink, p.images[1], left(p.caption, 300), p.media_type, p.posted_at
     from public.instagram_posts p
    where p.status <> 'hidden'
      and p.removed_at is null

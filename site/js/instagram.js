@@ -44,8 +44,12 @@ document.addEventListener("error", e => {
   img.src = full;
 }, true);
 
-/* The words of a caption without its hashtags. The post is one tap away. */
-const gist = caption => caption.replace(/#[\p{L}\p{M}\p{N}_]+/gu, "").replace(/\s+/g, " ").trim();
+/* The start of a caption, without its hashtags. The post is one tap away. */
+function gist(caption) {
+  const words = caption.replace(/#[\p{L}\p{M}\p{N}_]+/gu, "").replace(/\s+/g, " ").trim();
+  const end = words.length > 140 ? words.lastIndexOf(" ", 140) : -1;
+  return end > 0 ? words.slice(0, end) + "\u2026" : words;
+}
 
 const BADGE = {
   VIDEO: '<svg class="ig-badge" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 4.8v14.4L19 12z"/></svg>',
