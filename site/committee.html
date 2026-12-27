@@ -374,13 +374,13 @@
     }
     if(window.supabase){ bye(); return; }
     var t = document.createElement('script');
-    t.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    t.src = 'js/vendor/supabase-2.120.0.js';
     t.onload = bye;
     t.onerror = function(){
-      /* No network for the CDN: clear the stored session so this browser is
-         signed out either way, then leave. */
+      /* No network: clear the stored session so this browser is signed out
+         either way, then leave. */
       /* Chunked keys end in .0, .1 and so on, so clear those too or the
-         browser stays signed in with the CDN unreachable. */
+         browser stays signed in with the library out of reach. */
       try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i);
         if(/^sb-.+-auth-token(\.\d+)?$/.test(k)) localStorage.removeItem(k); } }catch(e){}
       done();
@@ -390,7 +390,7 @@
 })();
 </script>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase-2.120.0.js"></script>
 <script type="module">
 
 import { sb, SUPABASE_URL, fmtDate, escapeHtml } from "./js/portal.js";

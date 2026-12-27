@@ -18,7 +18,7 @@ import os, re, shutil, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "site")
 OUT = os.path.join(SITE, "_harness")
-PAGES = ["account.html", "profile.html", "admin-dues.html"]
+PAGES = ["account.html", "profile.html"]
 
 FIXTURES = r"""
 const STATE = new URLSearchParams(location.search).get("state") || "paid";

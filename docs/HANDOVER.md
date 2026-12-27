@@ -10,7 +10,7 @@ Written for the General Secretary. Hand this to your successor.
 | Thing | Where | Cost | Renews |
 |---|---|---|---|
 | Domain, ladslb.org | Namecheap | ~$14/year | Yearly, auto-renew ON |
-| Website hosting | Netlify | Free | Never expires |
+| Website hosting | Cloudflare | Free | Never expires |
 | Membership database | Supabase | Free | Never expires |
 | Email + Drive | Google Workspace for Nonprofits | Free | Yearly re-verification |
 
@@ -22,13 +22,17 @@ card on the Namecheap account.
 
 ## 2. Accounts and who holds them
 
-All four should be under the LADS Google account, not a personal one.
+All of them should be under the LADS Google account, not a personal one.
 When the board changes, transfer these before anything else.
 
 - Namecheap, holds the domain
-- Netlify, hosts the site
+- Cloudflare, hosts the site
+- GitHub, holds the files the site is made of
 - Supabase, holds member data
 - Google Workspace admin, admin.google.com
+
+These are the keys to everything. What each board member may do on the website is
+separate, and is given on the Board page: `docs/BOARD_SETUP.md`.
 
 Store the passwords in one place the Executive Committee can reach.
 
@@ -37,18 +41,13 @@ Store the passwords in one place the Executive Committee can reach.
 ## 3. Updating the website
 
 ### The safe way
-Tell Claude what to change, get a new zip back, then:
+Tell Claude what to change. It opens a pull request on GitHub, with a trial copy of
+the site to look at. Press **Merge** and Cloudflare publishes it within two minutes.
 
-1. app.netlify.com, open the LADS site
-2. **Deploys** tab
-3. Drag the `lads-website` folder onto the drop area
-4. Live in about 30 seconds
-
-Netlify keeps every past version. If something breaks: Deploys, click an older
-one, **Publish deploy**. Instant rollback.
+If something breaks: open the same pull request, press **Revert**, and merge that.
 
 ### Edits you can make yourself
-Open the file in TextEdit or Notepad, change text between `>` and `<`, save, redeploy.
+Open the file on GitHub, press the pencil, change text between `>` and `<`, commit.
 
 | Want to change | File | Look for |
 |---|---|---|
@@ -61,27 +60,21 @@ Open the file in TextEdit or Notepad, change text between `>` and `<`, save, red
 - `css/style.css`, controls the whole look of every page
 - the `<script>` block at the bottom of `join.html`, this is the registration form
 
-### Worth doing later
-Connect the site to a GitHub repository instead of dragging folders. Edits then
-deploy automatically and you get real version history. More setup once, less
-friction forever after.
-
 ---
 
 ## 4. Supabase, checking it works
 
 ### Monthly, two minutes
 1. supabase.com, open the LADS project
-2. **Table Editor**, `registrations`. New sign-ups appear as rows.
-3. **Storage**, `payment-proofs`. Payment screenshots land here.
-4. If both have recent entries and the numbers match, everything is fine.
+2. **SQL Editor**, run `select * from public.verify_architecture();`
+3. `PASS` means the check is fine and `INFO` is for information. `FAIL` and `WARN`
+   describe a problem that needs attention.
 
-### After any change to the website, test the form end to end
-1. Open the live site, Join page
-2. Fill it in with your own details, attach any image, submit
-3. You should see the green success message
-4. Check the row appeared in Table Editor
-5. **Delete your test row afterwards**
+### After any change to the website, test it end to end
+1. Create an account with an address you control and confirm it
+2. On **Pay your dues**, attach any image and submit
+3. The Treasurer gets an email and finds it on the Board page under **To verify**
+4. The Treasurer asks for a new screenshot, and you get the email with the reason
 
 If the form errors: press F12, open the **Console** tab, screenshot the red text,
 send it to Claude. That message says exactly what broke.
@@ -98,20 +91,27 @@ submissions while paused. Opening the dashboard counts as activity, so the month
 check also prevents this.
 
 ### Security, do not undo these
-- The `registrations` table has Row Level Security on. The public can submit but
-  cannot read anyone's data. If you ever see "Unrestricted" next to a table or
-  view in the dashboard, that data is publicly readable. Fix it before continuing.
+- Every table has Row Level Security on. Members can only read their
+  own rows, and the Board page uses functions that check a person's position. If
+  you ever see "Unrestricted" next to a table or view in the dashboard, that data
+  is publicly readable. Fix it before continuing.
+- Never run an old file from `db/` again. It would restore older rules.
 - Never create database **views** on member data. Views bypass Row Level Security
   by default. This exact mistake exposed our data once and was caught before launch.
 - The key in the website code is the **publishable** key. That one is safe in public.
   The **secret** key must never appear on the website or in any shared file.
 
-### Adding the Treasurer
-Project Settings, Team, Invite member. Role: **Developer**. They can read and edit
-data but cannot delete the project.
+### Adding the Treasurer or another board member
+On the Board page, open **Positions**, choose the position and press **Assign**.
+Their access starts and ends automatically with the term.
+
+**Do not invite them to Supabase.** Anyone in the project's team there can read
+and change every member's record, whatever position they hold. Only two people need
+that access: the General Secretary and one other person.
 
 ### Exporting the member list
-Table Editor, `registrations`, the ⋮ menu, Download as CSV.
+On the Board page, open **Members** and press **Download list**. The log records who
+downloaded it and when.
 
 ---
 
@@ -130,11 +130,12 @@ Table Editor, `registrations`, the ⋮ menu, Download as CSV.
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Site shows "Not Found" | Deploy failed | Netlify, Deploys, republish the last good one |
+| Site shows "Not Found" | The last change broke it | GitHub, open that pull request, **Revert**, merge |
 | Whole site is down | Domain expired | Namecheap, renew immediately |
-| Form says "Error:" on submit | Supabase paused or schema changed | Open Supabase dashboard, check the project is active |
+| Signing in or paying gives an error | Supabase paused | Open the Supabase dashboard, check the project is active |
+| A board member sees "Board members only" | They have no position, or it has ended | `docs/BOARD_SETUP.md`, last table |
 | Email stops arriving | MX records changed | Namecheap, Advanced DNS, MX must be smtp.google.com priority 1 |
-| Site loads unstyled | css/style.css missing from upload | Redeploy the complete folder |
+| Site loads unstyled | The last change broke it | GitHub, open that pull request, **Revert**, merge |
 
 ---
 

@@ -147,7 +147,7 @@ def check_public_surface():
     robots = os.path.join(SITE, "robots.txt")
     if os.path.exists(robots):
         text = open(robots, encoding="utf-8").read()
-        for private in ["account.html", "login.html", "signup.html", "admin-"]:
+        for private in ["/account", "/login", "/signup", "/board", "/admin-"]:
             if private not in text:
                 problems.append(f"site/robots.txt does not disallow {private}")
     else:
@@ -184,6 +184,31 @@ def check_tdz():
 
 
 check_tdz()
+
+
+# --- 8. Scripts come from this website --------------------------------------
+# A page once loaded the Supabase library from somebody else's server, at
+# whatever version that server chose that day. A script like that can read
+# everything a signed-in member can. The one exception is Google Analytics,
+# and only on pages nobody signs in to.
+OUTSIDE_OK = "https://www.googletagmanager.com/gtag/js"
+
+
+def check_scripts():
+    for f in sorted(glob.glob(os.path.join(SITE, "*.html"))):
+        html = open(f, encoding="utf-8").read()
+        signed_in = "requireAuth" in html or 'type="password"' in html
+        for src in re.findall(r'<script[^>]*\ssrc="([^"]+)"', html) + re.findall(r"\.src = '([^']+)'", html):
+            if src.startswith("http"):
+                if not src.startswith(OUTSIDE_OK):
+                    problems.append(f"{rel(f)}: loads a script from {src}. Keep a copy in site/js/vendor/ instead.")
+                elif signed_in:
+                    problems.append(f"{rel(f)}: has Google Analytics on a page people sign in to.")
+            elif not os.path.exists(os.path.join(SITE, src.lstrip("/").split("?")[0])):
+                problems.append(f"{rel(f)}: loads {src}, which does not exist")
+
+
+check_scripts()
 
 
 print(f"Checked {checked['pages']} pages, {checked['modules']} scripts, {checked['links']} links.")

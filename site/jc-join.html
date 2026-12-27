@@ -2,14 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-116JSZSGZN"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-116JSZSGZN');
-</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Journal Club | LADS</title>
 <meta name="description" content="Join the LADS Journal Club.">
@@ -306,11 +298,11 @@
     }
     if(window.supabase){ bye(); return; }
     var t = document.createElement('script');
-    t.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    t.src = 'js/vendor/supabase-2.120.0.js';
     t.onload = bye;
     t.onerror = function(){
-      /* No network for the CDN: clear the stored session so this browser is
-         signed out either way, then leave. */
+      /* No network: clear the stored session so this browser is signed out
+         either way, then leave. */
       try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i);
         if(/^sb-.+-auth-token$/.test(k)) localStorage.removeItem(k); } }catch(e){}
       done();
@@ -319,12 +311,12 @@
   });
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase-2.120.0.js"></script>
 <script>
 /* The free-text box only exists when it is the answer.
 
    This is deliberately its own script and not part of the module or the
-   header script: the module needs supabase-js from a CDN and the header
+   header script: the module needs supabase-js to have loaded and the header
    script returns early when nobody is signed in, so anything appended to
    either can silently never run. A form control must not depend on that. */
 (function(){

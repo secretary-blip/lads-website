@@ -154,14 +154,14 @@ Then:
 - [ ] Authentication → Sign In / Providers → Email: **Confirm email ON**, minimum password length 8
 - [ ] Authentication → URL Configuration → add `https://ladslb.org/reset-password.html` to Redirect URLs
 - [ ] Deploy the new site folder to Netlify
-- [ ] Set roles: Rasha executive, Omar treasurer, and each committee head
+- [ ] Assign all board positions: `docs/BOARD_SETUP.md`
 
 ## Friday, test it like a stranger
 
 - [ ] Create an account from scratch at `/signup.html` with an address you control
 - [ ] Confirm the email arrives, and that the link works
 - [ ] Submit the Join form as that person with a screenshot
-- [ ] Have Omar confirm the payment in `admin-dues.html`
+- [ ] Have the Treasurer confirm the payment on the Board page
 - [ ] Check the member's account now says Paid
 - [ ] Create a draft event, publish it, register, cancel, register again
 - [ ] Submit an application and a project idea; approve one, decline the other

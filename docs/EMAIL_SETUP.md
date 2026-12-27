@@ -74,8 +74,8 @@ here; nothing in the code needs to change. The same applies if the group link
 is ever replaced by a community link: only the secret changes, though the
 wording of the welcome email would then be one step short.
 
-`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are already there automatically.
-Do not add them, and do not put either of them anywhere else.
+`SUPABASE_URL` and the project's own keys are already there automatically. Do not
+add them, and do not put any of them anywhere else.
 
 ---
 
@@ -122,7 +122,7 @@ The honest test is a real one.
    address you can actually open. Attach any image as the screenshot.
 2. Within a few seconds, the Treasurer address should receive
    **"New registration: your name"**.
-3. Sign in, open `admin-dues.html`, and confirm the payment.
+3. Have the Treasurer confirm the payment on the Board page.
 4. The address you registered with should receive **"Your LADS membership is
    confirmed"**.
 5. Delete the test registration afterwards from the Supabase table editor, or
@@ -155,9 +155,9 @@ Every email carries the Association's registration number and replies go to
 
 ## When the Treasurer changes
 
-Nothing to do. The function reads the current Treasurer and Executive Committee
-out of the database every time it runs, so the day you change Omar's successor's
-role on `admin-members.html`, the emails follow.
+No change is needed here. Each time it runs, the function asks the database who can
+confirm a payment. When a new Treasurer is assigned on the Board page, the emails
+go to them from that day.
 
 That is deliberate. A hard-coded address in a file nobody remembers exists is
 exactly how these systems quietly stop working a year later.
