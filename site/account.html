@@ -375,7 +375,7 @@ function render(profile, memberships) {
     tools.push(["Events", "Create, publish and take attendance.", "admin-events.html", "Open", "events"]);
     tools.push(["Review", "Committee applications and project ideas waiting on you.", "admin-review.html", "Open", "review"]);
     tools.push(["Archive photographs", "Add, reorder and caption the photographs on the activity archive.", "admin-media.html", "Open", "media"]);
-    tools.push(["Instagram posts", "Decide on posts the website was unsure about, and correct the ones it published.", "admin-instagram.html", "Open", "instagram"]);
+    tools.push(["Instagram posts", "Check the posts the website could not sort, and correct the ones it published.", "admin-instagram.html", "Open", "instagram"]);
     $("tool-links").innerHTML = tools.map(([t,d,h,a,icon]) =>
       `<a class="p-action" href="${h}">${ICON[icon]}<h3>${t}</h3><p>${d}</p><span class="arrow">${a} &rarr;</span></a>`).join("");
   }

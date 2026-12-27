@@ -14,6 +14,11 @@
 /*.html
   Cache-Control: public, max-age=0, must-revalidate
 
+# The Instagram page may load from and send to this website, our Supabase project
+# and Google Fonts. The star covers /admin-instagram and /admin-instagram.html.
+/admin-instagram*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://fazswkdinsbqymgwlebr.supabase.co; media-src 'self' blob: https://fazswkdinsbqymgwlebr.supabase.co; connect-src https://fazswkdinsbqymgwlebr.supabase.co; manifest-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
+
 # Portal pages hold personal data. Never let a proxy or browser cache them.
 /account.html
   Cache-Control: no-store

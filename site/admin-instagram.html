@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Instagram posts | LADS</title>
-<meta name="description" content="Decide what happens to LADS Instagram posts on the website.">
+<meta name="description" content="Publish and correct LADS Instagram posts on the website.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Kufam:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -82,6 +82,8 @@
   .line .acts > * { display:inline-flex; align-items:center; min-height:44px; padding:0; background:none; border:0; cursor:pointer;
              font-family:inherit; font-size:0.9rem; font-weight:600; line-height:1.3; color:var(--red); }
   .line .acts > *:hover { text-decoration:underline; text-underline-offset:0.2em; }
+  /* Three fit in one row on a phone. Four go in two rows of two. */
+  @media (max-width:559px){ .line .acts:has(:nth-child(4)) { display:grid; grid-template-columns:auto 1fr; } }
   @media (min-width:900px){
     .line { grid-template-columns:64px minmax(0,1fr) auto; padding-block:1.1rem; }
     .line .acts { grid-column:auto; justify-content:flex-end; }
@@ -120,14 +122,14 @@
   <div class="wrap">
     <div class="sec-head" style="margin-bottom:0;">
       <p class="eyebrow">Board tools</p>
-      <h1 class="h-sec">Instagram posts.</h1>
+      <h1 class="h-sec">Instagram posts</h1>
     </div>
 
     <p id="loading" class="muted" style="margin-top:2rem;">Loading&hellip;</p>
 
     <div id="denied" hidden class="ig-alert">
-      <p><strong>This page is for board members.</strong></p>
-      <p style="margin-top:0.5rem;">If you should have access, ask an Executive Committee member to update your role.</p>
+      <p><strong>Your account cannot open this page.</strong></p>
+      <p style="margin-top:0.5rem;">If you need it for your work on the board, please ask the General Secretary.</p>
       <p style="margin-top:1rem;"><a href="account.html" class="btn btn-outline">Back to your account</a></p>
     </div>
 
@@ -139,7 +141,7 @@
       <div class="ig-filter" id="filter" role="group" aria-label="Which posts to show">
         <button type="button" data-tab="waiting" aria-pressed="true">Waiting for you<span class="n"></span></button>
         <button type="button" data-tab="published" aria-pressed="false">On the website<span class="n"></span></button>
-        <button type="button" data-tab="rest" aria-pressed="false">Everything else<span class="n"></span></button>
+        <button type="button" data-tab="rest" aria-pressed="false">Other posts<span class="n"></span></button>
       </div>
       <p class="ig-note" id="note"></p>
       <div id="list"></div>
@@ -272,13 +274,13 @@
     }
     if(window.supabase){ bye(); return; }
     var t = document.createElement('script');
-    t.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    t.src = 'js/vendor/supabase-2.120.0.js';
     t.onload = bye;
     t.onerror = function(){
-      /* No network for the CDN: clear the stored session so this browser is
-         signed out either way, then leave. */
+      /* No network: clear the stored session so this browser is signed out
+         either way, then leave. */
       /* Chunked keys end in .0, .1 and so on, so clear those too or the
-         browser stays signed in with the CDN unreachable. */
+         browser stays signed in with the library out of reach. */
       try{ for(var i=localStorage.length-1;i>=0;i--){ var k=localStorage.key(i);
         if(/^sb-.+-auth-token(\.\d+)?$/.test(k)) localStorage.removeItem(k); } }catch(e){}
       done();
@@ -287,23 +289,22 @@
   });
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase-2.120.0.js"></script>
 <script type="module">
 
-import { sb, SUPABASE_URL, requireAuth, getProfile, fmtDate, escapeHtml, say } from "./js/portal.js";
+import { sb, SUPABASE_URL, requireAuth, fmtDate, escapeHtml, say } from "./js/portal.js";
 const $ = id => document.getElementById(id);
 
-/* Matches can_manage_media() in the database, which is what decides. */
-const BOARD = ["committee_head", "treasurer", "executive", "admin", "super_admin"];
 const STORAGE = SUPABASE_URL + "/storage/v1/object/public/media/";
 const EXEC = "executive";   // stored as no committee, as everywhere else
 
 const NOTES = {
-  waiting: "The website was not sure about these. Check the details and publish. Wall only keeps a post " +
-           "on the Instagram wall. Hide removes it from the website.",
-  published: "Filed from Instagram, by the website or by the board. Newest first.",
-  rest: "Greetings, reminders and posts from before the website started filing them. " +
-        "You can still file any of these.",
+  waiting: "These posts need your decision. Check the details and press Publish. If a post should only " +
+           "appear on the Instagram wall, press Wall only. To keep it off the website, press Hide.",
+  published: "These posts are published in the archive or on the News page, with the newest first. " +
+             "You can edit the details or take a post down.",
+  rest: "These posts are not in the archive or on the News page. Most of them are greetings, reminders " +
+        "or posts from before the website started reading our Instagram. You can still publish any of them.",
 };
 
 let posts = [], events = [], committees = [], tab = "waiting", open = null;
@@ -334,26 +335,24 @@ async function load() {
 function showStatus(s) {
   const at = s && s.last_run_at;
   $("status").textContent = at
-    ? "Last checked " + fmtDate(at) + " at " +
-      new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) +
-      ". The website looks for new posts once a day."
-    : "The website has not checked Instagram yet.";
+    ? "The website checks our Instagram once a day. The last check was on " + fmtDate(at) + " at " +
+      new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) + "."
+    : "The website has not checked our Instagram yet.";
   /* A day and a half: one missed run, not a late one. */
   const quiet = at && Date.now() - new Date(at) > 36 * 3600 * 1000;
   $("trouble").hidden = !(s && s.last_error) && !quiet;
   $("trouble").textContent = s && s.last_error
-    ? "The last check had a problem. " + s.last_error
-    : "No check has run since then. The daily schedule may be off.";
+    ? "There was a problem with the last check. " + s.last_error
+    : "There has been no check since then, so the daily schedule may be switched off.";
 }
 
 /* ----------------------------------------------------------------- lists */
 
-/* A post deleted on Instagram before anyone decided on it needs no decision.
-   One already published still does. */
-const isWaiting = p => p.status === "held" ? !p.removed_at : p.status === "published" && !!p.doubt;
+/* A doubt is what a person has to decide, and it goes once they have. */
+const isWaiting = p => !!p.doubt;
 
-/* The Events page can unpublish or delete an activity too, so this looks at the
-   entry itself. */
+/* The board can unpublish or delete an activity elsewhere too, so this looks at
+   the entry itself. */
 const isLive = p => p.status === "published" &&
   (p.kind === "news" ? !!p.news : (p.match || p.event || {}).published === true);
 
@@ -367,8 +366,8 @@ const src = path => escapeHtml(STORAGE + path);
 const gist = p => p.caption.replace(/#[\p{L}\p{M}\p{N}_]+/gu, "").replace(/\s+/g, " ").trim() || "No caption";
 const committeeName = id => (committees.find(c => c.id === id) || { name: "Executive Committee" }).name;
 
-/* What is on the website now. The board may have corrected an activity on the
-   Events page since it was filed, so the live record wins over the post's own. */
+/* What is on the website now. The board may have corrected an activity
+   elsewhere since it was filed, so the live record wins over the post's own. */
 function details(p) {
   if (p.kind === "news" && p.news) return { ...p, title: p.news.title, summary: p.news.body };
   if (p.kind === "activity" && !p.match_event_id && p.event) {
@@ -388,7 +387,7 @@ function render() {
   $("list").innerHTML = rows.length
     ? rows.map(p => p.id === open || tab === "waiting" && p.status === "held" ? editor(p) : line(p)).join("")
     : '<p class="muted" style="margin-top:2rem;">' +
-      (tab === "waiting" ? "Nothing is waiting for you." : "Nothing here yet.") + "</p>";
+      (tab === "waiting" ? "No posts are waiting for you." : "There are no posts here yet.") + "</p>";
   document.querySelectorAll("#list form").forEach(showFields);
 }
 
@@ -397,8 +396,8 @@ function line(p) {
   const live = isLive(p);
   const where = live
       ? p.kind === "news" ? "News" : p.match ? "Photographs added to an activity" : committeeName(d.committee_id)
-      : p.status === "published" ? "Taken off on the Events page"
-      : p.removed_at ? "Deleted on Instagram"
+      : p.status === "published" ? "No longer on the website"
+      : p.removed_at ? "No longer on Instagram"
       : { hidden: "Hidden", new: "Not sorted yet" }[p.status] || "Wall only";
   const page = p.kind === "news" ? "news.html"
       : "event.html?e=" + encodeURIComponent((p.match || p.event || {}).slug || "");
@@ -411,13 +410,13 @@ function line(p) {
       ${isWaiting(p) ? `<p class="meta"><strong>${escapeHtml(p.doubt)}</strong></p>` : ""}
     </div>
     <div class="acts">
-      ${live ? `<a href="${escapeHtml(page)}">See it</a>` : ""}
-      ${p.removed_at ? "" : `<a href="${escapeHtml(p.permalink)}" target="_blank" rel="noopener">Instagram</a>`}
+      ${live ? `<a href="${escapeHtml(page)}">View on the website</a>` : ""}
+      ${p.removed_at ? "" : `<a href="${escapeHtml(p.permalink)}" target="_blank" rel="noopener">View on Instagram</a>`}
       ${isWaiting(p)
-        ? '<button type="button" data-act="keep">Leave it up</button><button type="button" data-act="hide">Take it down</button>'
+        ? '<button type="button" data-act="keep">Keep it</button><button type="button" data-act="hide">Take it down</button>'
         : live
-        ? '<button type="button" data-act="open">Correct</button><button type="button" data-act="wall">Take it down</button>'
-        : '<button type="button" data-act="open">File it</button>' + (p.removed_at ? "" : p.status === "hidden"
+        ? '<button type="button" data-act="open">Edit</button><button type="button" data-act="wall">Take it down</button>'
+        : '<button type="button" data-act="open">Edit and publish</button>' + (p.removed_at ? "" : p.status === "hidden"
           ? '<button type="button" data-act="wall">Show on the wall</button>'
           : '<button type="button" data-act="hide">Hide</button>')}
     </div>
@@ -445,14 +444,14 @@ function editor(p) {
         `<img src="${src(path)}" alt="Photograph ${i + 1} of ${p.images.length}">`).join("")}</div>
       <p class="meta">Posted ${escapeHtml(fmtDate(p.posted_at))}${
         p.images.length > 1 ? ` &middot; ${p.images.length} photographs` : ""}${
-        p.media_type === "VIDEO" ? " &middot; video, only this still is kept" : ""}<br>
-        <a href="${escapeHtml(p.permalink)}" target="_blank" rel="noopener">Open on Instagram</a></p>
+        p.media_type === "VIDEO" ? " &middot; video, and the website keeps only this picture" : ""}<br>
+        <a href="${escapeHtml(p.permalink)}" target="_blank" rel="noopener">View on Instagram</a></p>
       <p class="caption" dir="auto" tabindex="0">${escapeHtml(p.caption || "No caption")}</p>
     </div>
     <form class="post-do" novalidate>
       ${p.doubt ? `<p class="doubt">${escapeHtml(p.doubt)}</p>` : ""}
       <fieldset>
-        <legend>File it as</legend>
+        <legend>Publish as</legend>
         <div class="as">
           ${radio("new", "New activity")}
           ${radio("match", "Photographs for an existing activity")}
@@ -460,7 +459,7 @@ function editor(p) {
         </div>
       </fieldset>
       <div class="form-field" data-for="match">
-        <label for="${id}-match">Which activity</label>
+        <label for="${id}-match">Activity</label>
         <select id="${id}-match" name="match"><option value="">Choose an activity</option>${events
           .filter(e => e.id !== p.event_id)
           .map(e => option(e.id, e.title + ", " + fmtDate(e.starts_at), p.match_event_id)).join("")}</select>
@@ -471,7 +470,7 @@ function editor(p) {
       </div>
       <div class="pair" data-for="new">
         <div class="form-field">
-          <label for="${id}-date">Date it took place</label>
+          <label for="${id}-date">Date of the activity</label>
           <input type="date" id="${id}-date" name="date" value="${val(d.event_date)}">
         </div>
         <div class="form-field">
@@ -487,11 +486,11 @@ function editor(p) {
       </div>
       <div class="pair" data-for="new">
         <div class="form-field">
-          <label for="${id}-location">Place, optional</label>
+          <label for="${id}-location">Location (optional)</label>
           <input type="text" id="${id}-location" name="location" maxlength="120" value="${val(d.location)}">
         </div>
         <div class="form-field">
-          <label for="${id}-partners">Partners, optional</label>
+          <label for="${id}-partners">Partners (optional)</label>
           <input type="text" id="${id}-partners" name="partners" maxlength="200" value="${val(d.partners)}">
         </div>
       </div>
@@ -514,21 +513,21 @@ function showFields(form) {
 
 /* The first thing missing, as [field name, what to say]. */
 function missing(f, as) {
-  if (as === "match") return f.match.value ? null : ["match", "Choose the activity these photographs belong to."];
-  if (!f.title.value.trim()) return ["title", "Give it a title."];
+  if (as === "match") return f.match.value ? null : ["match", "Please choose the activity these photographs belong to."];
+  if (!f.title.value.trim()) return ["title", "Please add a title."];
   if (as === "news") return null;
-  if (!f.date.value) return ["date", "Set the date it took place."];
-  if (!f.committee.value) return ["committee", "Choose the committee that ran it."];
+  if (!f.date.value) return ["date", "Please add the date of the activity."];
+  if (!f.committee.value) return ["committee", "Please choose the committee that organized it."];
   return null;
 }
 
 /* --------------------------------------------------------------- actions */
 
 const DONE = {
-  publish: "It is on the website now.",
-  wall: "Done. It stays on the Instagram wall only.",
-  hide: "Done. It is off the website. You can bring it back from Everything else.",
-  keep: "Done. It stays on the website.",
+  publish: "The post is on the website now.",
+  wall: "The post now appears on the Instagram wall only.",
+  hide: "The post is no longer on the website. You can find it again under Other posts.",
+  keep: "The post stays on the website.",
 };
 
 async function act(id, action, fields, box, out) {
@@ -539,7 +538,7 @@ async function act(id, action, fields, box, out) {
   if (error) {
     console.error(error);
     box.querySelectorAll("button").forEach(b => { b.disabled = false; });
-    say(out, "Could not save: " + error.message, "error");
+    say(out, "The change could not be saved: " + error.message, "error");
     return;
   }
   open = null;
@@ -599,8 +598,9 @@ $("filter").addEventListener("click", e => {
    does not exist until its own line has been reached. */
 const session = await requireAuth();
 if (session) {
-  const profile = await getProfile();
-  if (!profile || !BOARD.includes(profile.role)) {
+  /* The database decides, with the same question that guards the posts. */
+  const { data: ok } = await sb.rpc("can_manage_media");
+  if (!ok) {
     $("loading").hidden = true;
     $("denied").hidden = false;
   } else if (await load()) {

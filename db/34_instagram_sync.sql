@@ -62,7 +62,8 @@ grant select on public.news to anon, authenticated;
 --
 -- status   new        copied, not sorted yet
 --          published  on the website as an activity or a news item
---          held       waiting for a person
+--          held       waiting for a person. Goes back to new if the post leaves
+--                     Instagram first
 --          wall       on the Instagram wall and nowhere else
 --          hidden     not shown on the website at all
 -- -----------------------------------------------------------------------------
@@ -99,7 +100,7 @@ comment on column public.instagram_posts.images is
   'Paths inside the media bucket. Instagram''s own image links expire, so the '
   'photographs are copied when the post is first seen.';
 comment on column public.instagram_posts.doubt is
-  'What a person has to decide, in their words. Anything with a doubt is listed '
+  'What a person has to decide, in a sentence. Anything with a doubt is listed '
   'under "Waiting for you" on admin-instagram.html.';
 comment on column public.instagram_posts.match_event_id is
   'An activity already in the archive that this post looks to be about. '
@@ -187,7 +188,7 @@ declare
   top int;
 begin
   select * into p from public.instagram_posts where id = p_id for update;
-  if not found then raise exception 'No such post'; end if;
+  if not found then raise exception 'Post not found'; end if;
   if p.status = 'published' then return; end if;
 
   if p.kind = 'activity' and p.match_event_id is not null then
@@ -202,8 +203,8 @@ begin
      where id = p.match_event_id and image_url is null;
 
   elsif p.kind = 'activity' then
-    if p.title is null then raise exception 'Give it a title first'; end if;
-    if p.event_date is null then raise exception 'Give the activity a date first'; end if;
+    if p.title is null then raise exception 'Please add a title'; end if;
+    if p.event_date is null then raise exception 'Please add the date of the activity'; end if;
     if p.event_id is null then
       -- impact stays empty on purpose. It is a documented figure, and only a
       -- person who has the record should write one.
@@ -216,8 +217,7 @@ begin
       insert into public.event_media (event_id, url, sort_order)
       select p.event_id, i.url, i.n from unnest(p.images) with ordinality as i(url, n);
     else
-      -- The board may have set the hour on the Events page. Only a different
-      -- day replaces it.
+      -- The board may have set the hour since. Only a different day replaces it.
       update public.events
          set title = p.title, summary = p.summary, committee_id = p.committee_id,
              starts_at = case
@@ -228,7 +228,7 @@ begin
     end if;
 
   elsif p.kind = 'news' then
-    if p.title is null then raise exception 'Give it a title first'; end if;
+    if p.title is null then raise exception 'Please add a title'; end if;
     if p.news_id is null then
       insert into public.news (title, body, published_on, image_url, permalink, published)
       values (p.title, p.summary, (p.posted_at at time zone 'Asia/Beirut')::date,
@@ -240,7 +240,7 @@ begin
     end if;
 
   else
-    raise exception 'Choose activity or news first';
+    raise exception 'Please choose activity or news';
   end if;
 
   update public.instagram_posts
@@ -291,7 +291,7 @@ grant execute on function public.file_instagram_post(text) to service_role;
 --             the archive
 --   wall      keep it on the wall only; takes down anything it had published
 --   hide      the same, and off the wall too
---   keep      leave it as it is and stop asking
+--   keep      leave a published post as it is and stop asking
 -- -----------------------------------------------------------------------------
 create or replace function public.review_instagram_post(
   p_id text, p_action text, p_fields jsonb default '{}'::jsonb)
@@ -301,10 +301,10 @@ as $$
 declare match uuid := nullif(p_fields->>'match_event_id', '')::uuid;
 begin
   if not public.can_manage_media() then
-    raise exception 'Only the board can do that';
+    raise exception 'Your account cannot change Instagram posts';
   end if;
   if not exists (select 1 from public.instagram_posts where id = p_id) then
-    raise exception 'No such post';
+    raise exception 'Post not found';
   end if;
 
   if p_action = 'publish' then
@@ -334,7 +334,8 @@ begin
      where id = p_id;
 
   elsif p_action = 'keep' then
-    update public.instagram_posts set doubt = null, updated_at = now() where id = p_id;
+    update public.instagram_posts set doubt = null, updated_at = now()
+     where id = p_id and status = 'published';
 
   else
     raise exception 'Unknown action %', p_action;

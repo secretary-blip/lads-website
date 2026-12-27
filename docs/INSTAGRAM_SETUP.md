@@ -1,149 +1,158 @@
 # The website updates itself from Instagram
 
-About 45 minutes, all in the browser. No terminal.
-
-Once this is done, the website reads @lads.ngo every evening and sorts each new
-post:
+Every evening the website reads the new posts from @lads.ngo and sorts each one:
 
 | The post is | What the website does |
 |---|---|
 | An activity that took place | Adds it to the archive under its committee, with the photographs |
 | An announcement | Adds it to the News page |
-| A greeting, a reminder, a quiz | Shows it on the Instagram wall only |
-| Unclear in any way | Holds it, and emails info@ladslb.org |
+| A greeting, a reminder or a quiz | Shows it on the Instagram wall only |
+| Unclear | Keeps it for the board to decide, and sends an email to info@ladslb.org |
 
-The newest posts of every kind also show on the Instagram wall, on the homepage and
+The newest posts of every kind also appear on the Instagram wall, on the homepage and
 the News page.
 
-Held posts wait under **Portal → Instagram posts**. The same page corrects, moves
-or takes down anything the website published by itself.
+Posts that need a decision are in the portal, under **Instagram posts**. On the same
+page the board can edit, move or take down anything the website published by itself.
 
-If a post is about something already in the archive, only its photographs are added.
-What the board wrote there stays as it is. And the website never fills in an
-activity's impact figure, because that belongs to a person who has the record.
+If a post is about an activity that is already in the archive, the website only adds
+the photographs and does not change the text. It never fills in the impact of an
+activity, because that figure has to come from someone who has the records.
+
+The setup takes about 45 minutes, and everything is done in the browser. Visitors see
+no change until the last step.
 
 ---
 
 ## Before you start
 
-**@lads.ngo must be a professional account.** Instagram app → Settings → Account
-type and tools. If it offers "Switch to professional account", switch. It is free,
-and Business and Creator both work.
+**@lads.ngo has to be a professional account.** In the Instagram app, open Settings,
+then Account type and tools. If you see "Switch to professional account", please
+switch. This is free, and both Business and Creator accounts work.
 
-**It must also sit in a Meta business portfolio**, which is free too. Go to
-business.facebook.com → Settings → Business settings → Accounts → Instagram
-accounts. If @lads.ngo is not listed, choose Add. An account can be in one
-portfolio only, so if Meta says it is already taken, find that one first.
+**It also has to be in a Meta business portfolio**, which is free too. Go to
+business.facebook.com and open Settings, Business settings, Accounts, Instagram
+accounts. If @lads.ngo is not in the list, press **Add**. An account can only be in
+one portfolio, so if Meta says that it is already taken, please find that portfolio
+first.
 
-Give two board members full control of the portfolio.
+Please give two board members full control of the portfolio, so that LADS can still
+open it when one of them leaves.
 
 ---
 
 ## 1. Add the tables
 
-Supabase → **SQL Editor** → paste all of `db/34_instagram_sync.sql` → **Run**.
+1. Open `db/34_instagram_sync.sql` on GitHub and copy all of it.
+2. In Supabase, open the **SQL Editor**, create a new snippet, paste the text and
+   press **Run**.
 
-This turns nothing on.
+This adds the tables and does not switch anything on. This file and file 35 can be run
+at any time, also after files with a higher number.
 
 ---
 
-## 2. Make the Meta app and its token
+## 2. Create the Meta app and its token
 
-1. developers.facebook.com/apps → **Create app**. Call it `LADS website`.
-2. Use case: **Manage messaging & content on Instagram**.
-3. Business: choose the LADS portfolio.
-4. In the finished app: **Use cases** → **Customize** → **API setup with Unified
-   login**. If that tab is missing, the app is not connected to the portfolio.
-5. Under **Configure your app** → **Create new configuration**. Open its preview:
-   - **Edit permissions**, and take away everything it lets you except
+1. Open developers.facebook.com/apps and press **Create app**. Call it `LADS website`.
+2. Choose the use case **Manage messaging & content on Instagram**.
+3. Choose the LADS portfolio as the business.
+4. In the finished app, open **Use cases**, then **Customize**, then **API setup with
+   Unified login**. If you do not see that tab, the app is not connected to the
+   portfolio.
+5. Under **Configure your app**, press **Create new configuration** and open its
+   preview:
+   - Press **Edit permissions** and remove everything you can except
      `instagram_basic`. The website only reads our posts.
-   - Check that it says the token never expires.
-   - **Use this configuration**. If it wants a redirect URL, give it
+   - Check that the token never expires.
+   - Press **Use this configuration**. If it asks for a redirect URL, enter
      `https://ladslb.org/`.
-6. Under **Generate access tokens** → **Add account**, and invite `lads.ngo` as an
+6. Under **Generate access tokens**, press **Add account** and invite `lads.ngo` as an
    **Instagram Tester**.
-7. Accept the invitation on instagram.com, signed in as @lads.ngo: Settings →
-   Website permissions → Apps and websites → **Tester invites**.
-8. Back in the app, **Generate token** next to the account. When it asks what to
-   share, choose @lads.ngo and nothing else. Copy the token. Meta shows it once.
+7. Sign in to instagram.com as @lads.ngo and accept the invitation. It is under
+   Settings, Website permissions, Apps and websites, **Tester invites**.
+8. Go back to the app and press **Generate token** next to the account. When Meta asks
+   what to share, choose @lads.ngo only. Copy the token now, because Meta shows it
+   once.
 
-Leave the app in development mode. That is enough for our own account, and it
-means Meta has nothing to review.
+Please leave the app in development mode. This is enough for our own account, and Meta
+does not need to review the app.
 
 ---
 
 ## 3. Get a Claude key
 
-Claude reads each new post and decides what it is, for about three cents a post.
+Claude reads each new post and decides what it is. This costs about three cents (USD)
+for each post.
 
-1. Sign in at platform.claude.com with an address the board keeps, not a personal
-   one.
-2. Add credit under **Billing**. The smallest amount, 5 USD, lasts well over a
-   hundred posts, and credit expires after a year. If LADS already pays for a
-   Claude Team plan, or yours is Max, the plan includes monthly API credits: link
-   them from your Claude billing settings and there is nothing to buy.
-3. **API keys** → **Create key**. If it offers a service account, choose that, so
-   the key does not stop when one person leaves. Pick the longest expiry and write
-   the date in the handover notes.
+1. Sign in at platform.claude.com with an address that belongs to the board, so that
+   the next board can still use it.
+2. Add credit under **Billing**. The smallest amount is 5 USD. It is enough for more
+   than a hundred posts, and it expires after a year. If LADS already pays for a Claude
+   Team plan, or if you have a Max plan, the plan includes monthly API credits. You can
+   link them in your Claude billing settings and do not need to buy any.
+3. Open **API keys** and press **Create key**. If you can choose a service account,
+   please do, so that the key still works when a board member leaves. Choose the
+   longest expiry, and write the date in the handover notes.
 
 ---
 
 ## 4. Add the secrets
 
-Supabase → Edge Functions → **Secrets**:
+In Supabase, open **Edge Functions**, then **Secrets**, and add:
 
 | Name | Value |
 |---|---|
-| `INSTAGRAM_TOKEN` | the token from step 2 |
-| `ANTHROPIC_API_KEY` | the key from step 3 |
-| `INSTAGRAM_ALERTS` | optional. Who gets the emails. info@ladslb.org if left out |
+| `INSTAGRAM_TOKEN` | The token from step 2 |
+| `ANTHROPIC_API_KEY` | The key from step 3 |
+| `INSTAGRAM_ALERTS` | Optional. The address that gets the emails. If you leave it out, they go to info@ladslb.org |
 
-`WEBHOOK_SECRET` and `RESEND_API_KEY` are there already, from
-`docs/EMAIL_SETUP.md`. You need the value of `WEBHOOK_SECRET` again in steps 6 and
-7. If nobody kept it, it is inside the function `notify_membership_change` under
-Supabase → Database → Functions.
+`WEBHOOK_SECRET` and `RESEND_API_KEY` are already there, from `docs/EMAIL_SETUP.md`.
+You need the value of `WEBHOOK_SECRET` again in steps 6 and 7. If nobody has it, you
+can find it in Supabase under Database, Functions, in the function
+`notify_membership_change`.
 
-None of these go in the repository, which is public.
+Please do not save any of these in the repository, because it is public.
 
 ---
 
 ## 5. Create the function
 
-Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**
-
-- Name it exactly `instagram-sync`
-- Delete the sample code
-- Paste all of `supabase/functions/instagram-sync/index.ts` from the repository
-- **Deploy**
-- Open the function's **Details** and turn **Verify JWT** off. The function checks
-  the webhook secret itself, and the evening call is refused if this stays on.
+1. In Supabase, open **Edge Functions**, then **Deploy a new function**, then **Via
+   Editor**.
+2. Name it exactly `instagram-sync`.
+3. Delete the sample code, paste all of `supabase/functions/instagram-sync/index.ts`
+   and press **Deploy**.
+4. Open the function's **Details** and switch **Verify JWT** off. The function checks
+   the webhook secret itself, and the daily check is refused if this stays on.
 
 ---
 
 ## 6. Try it without publishing anything
 
-On the function's page → **Test**:
+Open the function and press **Test**:
 
-- Method `POST`
-- Header `x-webhook-secret`, with your secret as its value
-- Body `{"trial": true}`
+- Method: `POST`
+- Header: `x-webhook-secret`, with your secret as its value
+- Body: `{"trial": true}`
 
-It should answer with `"account": "lads.ngo"` and the last eight posts. Next to
-each one is what it `would` do: publish, wall only, or hold and why. Nothing is
-saved, published or emailed.
+The answer should start with `"account": "lads.ngo"` and show the last eight posts.
+Next to each post, `would` says what the website would do with it. The trial does not
+save, publish or email anything.
 
-Read the eight against Instagram. Holding a post it could have published is fine.
-Publishing something wrong is not, so if you see that, stop here and have the
-instructions in `index.ts` corrected first.
+Please compare the eight posts with Instagram. It is fine if the website holds a post
+that it could have published. If it would publish something that is wrong, please stop
+here and have the instructions in `index.ts` corrected first.
 
 ---
 
-## 7. Turn it on
+## 7. Switch it on
 
-Open `db/35_instagram_schedule.sql`, replace `WEBHOOK_SECRET_HERE`, paste it into
-the SQL Editor and run it. Do not save the filled-in copy in the repository.
+Open `db/35_instagram_schedule.sql` and copy it to the SQL Editor. Replace
+`WEBHOOK_SECRET_HERE` with your secret and press **Run**. Please do not save the copy
+with the secret in the repository.
 
-To see it work without waiting for the evening, run this too:
+If you do not want to wait until the evening for the first check, run this too:
 
 ```sql
 do $$ begin
@@ -151,52 +160,53 @@ do $$ begin
 end $$;
 ```
 
-A minute later, **Portal → Instagram posts** should say when it last checked, and
-the homepage should show the wall. The first check copies twelve posts and the next
-evening's takes the rest.
+After about a minute, **Instagram posts** in the portal should say when the last check
+was, and the homepage should show the wall. The first check copies twelve posts, and
+the checks on the next evenings copy the rest.
 
-Posts from before this moment go on the wall only, because the activities in them
-were entered by hand already. To file one of them anyway, find it under
-**Everything else**.
+Posts from before this moment only appear on the wall, because their activities were
+already entered by hand. If you want to publish one of them, you can find it under
+**Other posts**.
 
 ---
 
-## Turning it off
+## Switch it off
 
 ```sql
 select cron.unschedule('instagram-sync');
 ```
 
-The website keeps everything it has. To turn it on again, repeat step 7.
+Everything that is already on the website stays there. To switch it on again, repeat
+step 7.
 
 ---
 
 ## When it stops working
 
-The reason is at the top of **Portal → Instagram posts**, and in an email to
-info@ladslb.org.
+You can read the reason at the top of **Instagram posts** in the portal, and in an
+email to info@ladslb.org.
 
 | What it says | What to do |
 |---|---|
-| Instagram said, and something about the access token | The token has stopped. This happens if the app is removed from the portfolio, or @lads.ngo moves to another one or goes back to a personal account. Generate a new token, step 2, and replace `INSTAGRAM_TOKEN` |
-| The token covers 0 accounts, or 2 | Generate it again and share @lads.ngo alone |
-| Claude said, and something about credit | Add credit, step 3 |
-| Claude said, and something about the key | It has expired or been deleted. Make a new one, step 3, and replace `ANTHROPIC_API_KEY` |
-| No check has run | Run step 7 again. If that changes nothing, look at Edge Functions → `instagram-sync` → **Logs**. `401` means the secret in step 7 does not match, or Verify JWT is on |
+| "Instagram said", with something about the access token | The token no longer works. This happens when the app is removed from the portfolio, or when @lads.ngo moves to another portfolio or becomes a personal account again. Create a new token as in step 2 and replace `INSTAGRAM_TOKEN` |
+| "The Instagram token covers 0 accounts", or 2 | Create a new token and share @lads.ngo only |
+| "Claude said", with something about credit | Add credit as in step 3 |
+| "Claude said", with something about the key | The key has expired or was deleted. Create a new one as in step 3 and replace `ANTHROPIC_API_KEY` |
+| "There has been no check since then" | Repeat step 7. If that does not help, open Edge Functions, `instagram-sync`, **Logs**. `401` means that the secret in step 7 is wrong, or that Verify JWT is switched on |
 
-A short break loses nothing. Each check looks at the last 25 posts, so it catches up
-by itself.
+Nothing is lost if it stops for a few days. Each check reads the last 25 posts, so the
+website catches up by itself.
 
 ---
 
-## What is deliberately not here
+## Videos, privacy and timing
 
-**No video files.** A video keeps one still picture and links to Instagram, so the
-free storage lasts.
+**Videos.** The website keeps one picture of a video and links to Instagram, so that
+the free storage is enough.
 
-**No member data.** What goes to Claude is the caption and first picture of a post
-that is already public, and the titles and dates of recent activities. Anthropic
-deletes them within 30 days. Nothing about members leaves the database.
+**Privacy.** No information about members is sent to Claude. It receives the caption
+and the first picture of a post that is already public, and the titles and dates of
+recent activities. Anthropic deletes them within 30 days.
 
-**No instant updates.** Once an evening leaves time to fix a typo on Instagram
-before the website copies it.
+**Timing.** The website checks Instagram once a day, in the evening. This leaves some
+time to correct a mistake on Instagram before the website copies the post.

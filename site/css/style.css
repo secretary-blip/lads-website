@@ -334,7 +334,7 @@ nav .btn-join:hover{background:var(--red-dark);color:var(--white);}
 
 /* ---------- Instagram wall ----------
    Filled by js/instagram.js. Portrait tiles, because that is the shape LADS
-   posts in: a square crop cut the title off every poster. Colour stays on,
+   posts in: a square crop cut the title off every poster. Color stays on,
    unlike the mosaic, since a poster in grey reads as switched off. */
 .ig-wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem 0.75rem;}
 .ig-wall a{display:block;}
