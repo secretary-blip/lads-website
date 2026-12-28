@@ -21,6 +21,9 @@ for the Social Media Committee, and everyone else who manages the archive photog
 can open it too. They can also edit, move or take down anything the website published
 by itself.
 
+If the photographs show children, the post waits until somebody confirms that their
+parents agreed. Without that, the website leaves those photographs out.
+
 If a post is about an activity that is already in the archive, the website only adds
 the photographs and does not change the text. It never fills in the impact of an
 activity, because that figure has to come from someone who has the records.
@@ -99,13 +102,13 @@ does not need to review the app.
 
 ## 3. Get a Claude key
 
-Claude reads each new post and decides what it is. This costs about five cents (USD)
-for each post.
+Claude reads each new post, looks at its photographs and decides what it is. This costs
+about eight cents (USD) for each post, and more if it has many photographs.
 
 1. Sign in at platform.claude.com with an address that belongs to the board, so that
    the next board can still use it.
 2. Add credit under **Billing**. The smallest amount is 5 USD. It is enough for about
-   a hundred posts, and it expires after a year. If LADS already pays for a Claude
+   sixty posts, and it expires after a year. If LADS already pays for a Claude
    Team plan, or if you have a Max plan, the plan includes monthly API credits. You can
    link them in your Claude billing settings and do not need to buy any.
 3. Open **API keys** and press **Create key**. If you can choose a service account,
@@ -158,8 +161,9 @@ Next to each post, `would` says what the website would do with it. The trial doe
 save, publish or email anything.
 
 Please compare the eight posts with Instagram. It is fine if the website holds a post
-that it could have published. If it would publish something that is wrong, please stop
-here and have the instructions in `index.ts` corrected first.
+that it could have published. If it would publish something that is wrong, or if it
+missed a photograph that shows children, please stop here and have the instructions in
+`index.ts` corrected first.
 
 ---
 
@@ -177,13 +181,13 @@ do $$ begin
 end $$;
 ```
 
-After about a minute, **Instagram posts** in the portal should say when the last check
-was, and the homepage should show the wall. The first check copies twelve posts, and
-the checks on the next evenings copy the rest.
+After about two minutes, **Instagram posts** in the portal should say when the last
+check was, and the homepage should show the wall. The first check takes the twelve
+newest posts.
 
 Posts from before this moment only appear on the wall, because their activities were
-already entered by hand. If you want to publish one of them, you can find it under
-**Other posts**.
+already entered by hand. The ones that show children wait for a decision first. If you
+want to publish one of the others, you can find it under **Other posts**.
 
 ---
 
@@ -222,8 +226,8 @@ website catches up by itself.
 the free storage is enough.
 
 **Privacy.** No information about members is sent to Claude. It receives the caption
-and the first picture of a post that is already public, the captions of the ten posts
-before it, and the titles, dates and committees of the activities of the last year.
+and the pictures of a post that is already public, the captions of the ten posts before
+it, and the titles, dates and committees of the activities of the last year.
 Anthropic deletes them within 30 days.
 
 **Timing.** The website checks Instagram once a day, in the evening. This leaves some

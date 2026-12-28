@@ -82,7 +82,9 @@ create table if not exists public.instagram_posts (
   committee_id   text references public.committees(id),
   location       text,
   partners       text,
+  category       text,
   match_event_id uuid references public.events(id) on delete set null,
+  children       int[],
   doubt          text,
   attempts       int not null default 0,
   event_id       uuid references public.events(id) on delete set null,
@@ -105,6 +107,11 @@ comment on column public.instagram_posts.doubt is
 comment on column public.instagram_posts.match_event_id is
   'An activity already in the archive that this post looks to be about. '
   'Publishing adds the photographs to it instead of creating a second one.';
+comment on column public.instagram_posts.category is
+  'What public.events.category becomes if the post is filed as a new activity.';
+comment on column public.instagram_posts.children is
+  'The photographs that show children, by number, until a person has confirmed '
+  'that the parents agreed or left them out. Null means nobody has looked yet.';
 comment on column public.instagram_posts.removed_at is
   'When the post was found to be gone from Instagram. It leaves the wall.';
 
@@ -166,6 +173,9 @@ as $$
    where p.status <> 'hidden'
      and p.removed_at is null
      and cardinality(p.images) > 0
+     -- Not a photograph that shows children, or that nobody has looked at yet:
+     -- where children is null, so is this.
+     and not 1 = any(p.children)
    order by p.posted_at desc
    limit least(greatest(coalesce(p_limit, 8), 1), 24)
 $$;
@@ -209,9 +219,9 @@ begin
     if p.event_id is null then
       -- impact stays empty on purpose. It is a documented figure, and only a
       -- person who has the record should write one.
-      insert into public.events (title, summary, committee_id, starts_at, location,
-                                 partners, image_url, members_only, published)
-      values (p.title, p.summary, p.committee_id,
+      insert into public.events (title, summary, committee_id, category, starts_at,
+                                 location, partners, image_url, members_only, published)
+      values (p.title, p.summary, p.committee_id, p.category,
               (p.event_date + time '12:00') at time zone 'Asia/Beirut',
               p.location, p.partners, p.images[1], false, true)
       returning id into p.event_id;
@@ -293,19 +303,37 @@ grant execute on function public.file_instagram_post(text) to service_role;
 --   wall      keep it on the wall only; takes down anything it had published
 --   hide      the same, and off the wall too
 --   keep      leave a published post as it is and stop asking
+--
+-- Photographs that show children only go on the website with parents_agreed in
+-- p_fields. Without it, publishing leaves them out.
 -- -----------------------------------------------------------------------------
 create or replace function public.review_instagram_post(
   p_id text, p_action text, p_fields jsonb default '{}'::jsonb)
 returns void
 language plpgsql security definer set search_path = public
 as $$
-declare match uuid := nullif(p_fields->>'match_event_id', '')::uuid;
+declare
+  match uuid := nullif(p_fields->>'match_event_id', '')::uuid;
+  p     public.instagram_posts;
 begin
   if not public.can_manage_media() then
     raise exception 'Your account cannot change Instagram posts';
   end if;
-  if not exists (select 1 from public.instagram_posts where id = p_id) then
-    raise exception 'Post not found';
+  select * into p from public.instagram_posts where id = p_id for update;
+  if not found then raise exception 'Post not found'; end if;
+
+  -- The wall and the News page show the first photograph, an activity all of
+  -- them. So the wall has nothing to decide while the first one is fine.
+  if p_action = 'publish' or (p_action = 'wall' and coalesce(1 = any(p.children), true)) then
+    if cardinality(p.children) > 0
+       and not coalesce((p_fields->>'parents_agreed')::boolean, false) then
+      p.images := array(select i.url from unnest(p.images) with ordinality as i(url, n)
+                         where i.n <> all(p.children) order by i.n);
+      if cardinality(p.images) = 0 and (p_action = 'wall' or match is not null) then
+        raise exception 'There is no photograph without children in this post. Please confirm that the parents agreed, or hide the post.';
+      end if;
+    end if;
+    update public.instagram_posts set images = p.images, children = '{}' where id = p_id;
   end if;
 
   if p_action = 'publish' then

@@ -68,6 +68,11 @@
                  background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%; background-size:6px 6px; background-repeat:no-repeat; }
   .pair { display:grid; gap:0 1rem; }
   @media (min-width:620px){ .pair { grid-template-columns:1fr 1fr; } }
+  .agree { display:flex; gap:0.7rem; align-items:flex-start; margin-bottom:1.35rem; padding:0.8rem 0.9rem; cursor:pointer;
+           border:1px solid var(--red); border-radius:var(--r-sm); font-size:0.95rem; line-height:1.5; }
+  .agree input { width:20px; height:20px; margin:0.1rem 0 0; flex:none; accent-color:var(--red); }
+  .which { display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:0.6rem; }
+  .which img { height:84px; width:auto; border-radius:var(--r-sm); background:var(--p-line); }
   .post-do .btn-row { margin-top:0.5rem; }
   @media (max-width:559px){
     .post-do .btn-row { display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; }
@@ -381,6 +386,16 @@ function details(p) {
   return p;
 }
 
+/* Which photographs show children. Only a person can know if their parents agreed. */
+const children = p => p.children || [];
+function whichChildren(p) {
+  const n = children(p);
+  return p.images.length === 1 ? "the photograph"
+    : n.length === p.images.length ? "the photographs"
+    : n.length === 1 ? "photograph " + n[0]
+    : "photographs " + n.slice(0, -1).join(", ") + " and " + n.at(-1);
+}
+
 function render() {
   document.querySelectorAll("#filter button").forEach(b => {
     b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
@@ -395,17 +410,21 @@ function render() {
   document.querySelectorAll("#list form").forEach(showFields);
 }
 
+/* Hidden, and its first photograph shows children. The form asks about them, so
+   the list has no button for the wall. */
+const offWall = p => p.status === "hidden" && !p.removed_at && children(p).includes(1);
+
 function line(p) {
   const d = details(p);
   const live = isLive(p);
   const where = live
-      ? p.kind === "news" ? "News" : p.match ? "Photographs added to an activity" : committeeName(d.committee_id)
+      ? p.kind === "news" ? "News" : p.match ? "Photographs added to " + p.match.title : committeeName(d.committee_id)
       : p.status === "published" ? "No longer on the website"
       : p.removed_at ? "No longer on Instagram"
       : { hidden: "Hidden", new: "Not sorted yet" }[p.status] || "Wall only";
   const page = p.kind === "news" ? "news.html"
       : "event.html?e=" + encodeURIComponent((p.match || p.event || {}).slug || "");
-  const title = live ? (p.match ? p.match.title : d.title) : gist(p);
+  const title = live && !p.match ? d.title : gist(p);
   return `<div class="line" data-id="${escapeHtml(p.id)}">
     ${p.images.length ? `<img src="${src(p.images[0])}" alt="" loading="lazy">` : '<span class="noimg"></span>'}
     <div>
@@ -420,7 +439,8 @@ function line(p) {
         ? '<button type="button" data-act="keep">Keep it</button><button type="button" data-act="hide">Take it down</button>'
         : live
         ? '<button type="button" data-act="open">Edit</button><button type="button" data-act="wall">Take it down</button>'
-        : '<button type="button" data-act="open">Edit and publish</button>' + (p.removed_at ? "" : p.status === "hidden"
+        : '<button type="button" data-act="open">Edit and publish</button>' + (p.removed_at || offWall(p) ? ""
+          : p.status === "hidden"
           ? '<button type="button" data-act="wall">Show on the wall</button>'
           : '<button type="button" data-act="hide">Hide</button>')}
     </div>
@@ -498,11 +518,16 @@ function editor(p) {
           <input type="text" id="${id}-partners" name="partners" maxlength="200" value="${val(d.partners)}">
         </div>
       </div>
+      ${children(p).length ? `<label class="agree"><input type="checkbox" name="agreed"><span>The parents agreed, so ${
+        whichChildren(p)} can be on the website. Otherwise ${
+        p.images.length === 1 || children(p).length === 1 ? "it is" : "they are"} left out.${
+        p.images.length > 1 ? `<span class="which">${
+          children(p).map(n => `<img src="${src(p.images[n - 1])}" alt="">`).join("")}</span>` : ""}</span></label>` : ""}
       <div class="btn-row">
         <button type="submit" class="btn">${isLive(p) ? "Save" : "Publish"}</button>
+        ${isWaiting(p) || offWall(p) ? '<button type="button" class="btn btn-outline" data-act="wall">Wall only</button>' : ""}
         ${isWaiting(p)
-          ? '<button type="button" class="btn btn-outline" data-act="wall">Wall only</button>' +
-            '<button type="button" class="btn btn-outline" data-act="hide">Hide</button>'
+          ? '<button type="button" class="btn btn-outline" data-act="hide">Hide</button>'
           : '<button type="button" class="btn btn-outline" data-act="close">Cancel</button>'}
       </div>
       <p class="form-msg" data-msg role="status" aria-live="polite"></p>
@@ -521,6 +546,10 @@ function missing(f, as) {
   if (!f.title.value.trim()) return ["title", "Please add a title."];
   if (as === "news") return null;
   if (!f.date.value) return ["date", "Please add the date of the activity."];
+  if (f.date.value < "2015") return ["date", "LADS was founded in 2015, so please check the date."];
+  if (f.date.value > new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Beirut" })) {
+    return ["date", "This date is still to come. Please check it, or publish the post as News."];
+  }
   if (!f.committee.value) return ["committee", "Please choose the committee that organized it."];
   return null;
 }
@@ -552,13 +581,16 @@ async function act(id, action, fields, box, out) {
   $("msg").focus();
 }
 
+const agreed = box => ({ parents_agreed: !!box.querySelector('[name="agreed"]:checked') });
+
 $("list").addEventListener("submit", e => {
   e.preventDefault();
   const form = e.target, f = form.elements, as = f.as.value;
   const out = form.querySelector("[data-msg]");
   const gap = missing(f, as);
   if (gap) { say(out, gap[1], "error"); f[gap[0]].focus(); return; }
-  act(form.closest("[data-id]").dataset.id, "publish", as === "match" ? { match_event_id: f.match.value } : {
+  act(form.closest("[data-id]").dataset.id, "publish", as === "match" ? { match_event_id: f.match.value, ...agreed(form) } : {
+    ...agreed(form),
     kind: as === "news" ? "news" : "activity",
     title: f.title.value,
     summary: f.summary.value,
@@ -586,7 +618,7 @@ $("list").addEventListener("click", e => {
     now.querySelector(open ? "input:checked" : '[data-act="open"]').focus({ preventScroll: true });
     return;
   }
-  act(id, b.dataset.act, null, box, box.querySelector("[data-msg]") || $("msg"));
+  act(id, b.dataset.act, agreed(box), box, box.querySelector("[data-msg]") || $("msg"));
 });
 
 $("filter").addEventListener("click", e => {
