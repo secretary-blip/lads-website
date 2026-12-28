@@ -7,17 +7,19 @@ Every evening the website reads the new posts from @lads.ngo and sorts each one:
 | An activity that took place | Adds it to the archive under its committee, with the photographs |
 | An announcement | Adds it to the News page |
 | A greeting, a reminder or a quiz | Shows it on the Instagram wall only |
-| Unclear | Keeps it for the board to decide, and sends an email to info@ladslb.org |
+| Unclear | Keeps it for the Social Media Committee to decide, and sends them an email |
 
 The newest posts of every kind also appear on the Instagram wall, on the homepage and
 the News page.
 
 The website understands a post best when the caption gives the date, the place and the
 committee. If there is no date, it looks for one in the ten posts before it, for
-example in the announcement. If it finds none, the post waits for the board.
+example in the announcement. If it finds none, the post waits for a decision.
 
-Posts that need a decision are in the portal, under **Instagram posts**. On the same
-page the board can edit, move or take down anything the website published by itself.
+Posts that need a decision are in the portal, under **Instagram posts**. The page is
+for the Social Media Committee, and everyone else who manages the archive photographs
+can open it too. They can also edit, move or take down anything the website published
+by itself.
 
 If a post is about an activity that is already in the archive, the website only adds
 the photographs and does not change the text. It never fills in the impact of an
@@ -25,6 +27,12 @@ activity, because that figure has to come from someone who has the records.
 
 The setup takes about 45 minutes, and everything is done in the browser. Visitors see
 no change until the last step.
+
+| Who | What they do |
+|---|---|
+| Social Media Committee | "Before you start" and step 2, because they have the login to @lads.ngo. They also check the trial in step 6 |
+| General Secretary | Steps 3 and 4 |
+| The person who looks after the website | Steps 1, 5 and 7 |
 
 ---
 
@@ -57,6 +65,11 @@ at any time, also after files with a higher number.
 ---
 
 ## 2. Create the Meta app and its token
+
+This step needs the login to @lads.ngo and a Facebook account with full control of the
+LADS portfolio. Meta shows the token only once. It is easiest to do this step together
+with the person who does step 4, so that the token goes straight into Supabase. Please
+never send it in a chat or an email.
 
 1. Open developers.facebook.com/apps and press **Create app**. Call it `LADS website`.
 2. Choose the use case **Manage messaging & content on Instagram**.
@@ -109,7 +122,7 @@ In Supabase, open **Edge Functions**, then **Secrets**, and add:
 |---|---|
 | `INSTAGRAM_TOKEN` | The token from step 2 |
 | `ANTHROPIC_API_KEY` | The key from step 3 |
-| `INSTAGRAM_ALERTS` | Optional. The address that gets the emails. If you leave it out, they go to info@ladslb.org |
+| `INSTAGRAM_ALERTS` | Optional. The addresses that get the emails, with commas between them. If you leave it out, they go to social@ladslb.org and info@ladslb.org |
 
 `WEBHOOK_SECRET` and `RESEND_API_KEY` are already there, from `docs/EMAIL_SETUP.md`.
 You need the value of `WEBHOOK_SECRET` again in steps 6 and 7. If nobody has it, you
@@ -188,7 +201,7 @@ step 7.
 ## When it stops working
 
 You can read the reason at the top of **Instagram posts** in the portal, and in an
-email to info@ladslb.org.
+email to social@ladslb.org and info@ladslb.org.
 
 | What it says | What to do |
 |---|---|

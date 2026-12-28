@@ -17,7 +17,8 @@
 //   INSTAGRAM_TOKEN    from the Meta app dashboard, made to never expire
 //   ANTHROPIC_API_KEY  from platform.claude.com
 //   INSTAGRAM_ALERTS   optional. Where to write when a post is held or the sync
-//                      breaks. info@ladslb.org if unset
+//                      breaks, with commas between addresses. The Social Media
+//                      Committee and info@ladslb.org if unset
 // =============================================================================
 
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
@@ -29,7 +30,7 @@ const SUPABASE_URL = env("SUPABASE_URL");
    being retired in 2027, and is sent as apikey alone, never as a Bearer token. */
 const SECRET_KEY = JSON.parse(env("SUPABASE_SECRET_KEYS") || "{}").default ?? "";
 const GRAPH = "https://graph.facebook.com/v26.0";
-const ALERTS = env("INSTAGRAM_ALERTS") || "info@ladslb.org";
+const ALERTS = (env("INSTAGRAM_ALERTS") || "social@ladslb.org, info@ladslb.org").split(",").map((a) => a.trim());
 const REVIEW_PAGE = "https://ladslb.org/admin-instagram.html";
 
 const FETCH_COUNT = 25;   // how far back each run looks
@@ -357,7 +358,7 @@ async function email(subject: string, html: string) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${env("RESEND_API_KEY")}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: "LADS <noreply@ladslb.org>", to: [ALERTS], subject, html }),
+    body: JSON.stringify({ from: "LADS <noreply@ladslb.org>", to: ALERTS, subject, html }),
   }).catch((err) => { console.error("Email failed:", err); return null; });
   if (res && !res.ok) console.error("Resend rejected the email:", await res.text());
 }
