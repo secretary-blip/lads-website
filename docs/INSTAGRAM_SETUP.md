@@ -110,16 +110,29 @@ about eight cents (USD) for each post, and more if it has many photographs.
 2. Add credit under **Billing**. The smallest amount is 5 USD. It is enough for about
    sixty posts, and it expires after a year. If LADS already pays for a Claude
    Team plan, or if you have a Max plan, the plan includes monthly API credits. You can
-   link them in your Claude billing settings and do not need to buy any.
-3. Open **API keys** and press **Create key**. If you can choose a service account,
-   please do, so that the key still works when a board member leaves. Choose the
-   longest expiry, and write the date in the handover notes.
+   link them in your Claude billing settings and do not need to buy any. Please leave
+   auto-reload off, so that the website cannot spend more than the credit.
+3. Open the Supabase page for secrets (see step 4 below) in another tab, so that you
+   can paste the key as soon as you have it.
+4. Open **API keys** (platform.claude.com/keys/api-keys) and press **Create key**. If
+   you are first asked how you want to connect, press **Somewhere else**. Then fill in:
+   - The name: `lads-website`.
+   - **Expires**: **Never**. If you do not see it, choose the latest date you can and
+     write it in the handover notes.
+   - **Linked account**: your own name. The key stops working when your account is
+     removed, so please create a new one before that. If LADS has a service account in
+     the list, choose it instead, because it stays when a board member leaves.
+   - **Scope**: the **Default** workspace. Please do not choose **Organization**,
+     because Claude refuses the website's requests with such a key.
+5. Copy the key now, because the page shows it once.
 
 ---
 
 ## 4. Add the secrets
 
-In Supabase, open **Edge Functions**, then **Secrets**, and add:
+In Supabase, open **Edge Functions**, then **Secrets**. Put the name in the field
+**Key** and the secret in the field **Value**, and press **Save**. Adding them does not
+switch anything on.
 
 | Name | Value |
 |---|---|
@@ -212,7 +225,7 @@ email to social@ladslb.org and info@ladslb.org.
 | "Instagram said", with something about the access token | The token no longer works. This happens when the app is removed from the portfolio, or when @lads.ngo moves to another portfolio or becomes a personal account again. Create a new token as in step 2 and replace `INSTAGRAM_TOKEN` |
 | "The Instagram token covers 0 accounts", or 2 | Create a new token and share @lads.ngo only |
 | "Claude said", with something about credit | Add credit as in step 3 |
-| "Claude said", with something about the key | The key has expired or was deleted. Create a new one as in step 3 and replace `ANTHROPIC_API_KEY` |
+| "Claude said", with something about the key | The key has expired, was deleted or has the wrong scope. Create a new one as in step 3 and replace `ANTHROPIC_API_KEY` |
 | "There has been no check since then" | Repeat step 7. If that does not help, open Edge Functions, `instagram-sync`, **Logs**. `401` means that the secret in step 7 is wrong, or that Verify JWT is switched on |
 
 Nothing is lost if it stops for a few days. Each check reads the last 25 posts, so the
